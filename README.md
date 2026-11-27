@@ -4,7 +4,7 @@ Learn Arabic from the alphabet to the Quran: Duolingo-style lessons, spaced-repe
 the full Quran word by word with tajwīd colours and coloured transliteration, the Haramain
 imams' recitations, and recitation practice with word-by-word correction.
 
-**Use it online:** https://frero99.github.io/harfora/  
+**Use it online:** https://frero99.github.io/harf-ilm/  
 Install it: on iPhone, Share → *Add to Home Screen*; on Mac, the install icon in Chrome's address bar.
 Then open **Me → Save for offline** to keep the Quran and the reciters on the device.
 
