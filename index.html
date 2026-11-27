@@ -1182,7 +1182,7 @@ AU.addEventListener('ended',()=>{if(!PL.playing)return;if(PL.file){if(PL.mode===
  const s=plSurah();if(PL.mode==='surah'&&PL.i<s.ayat.length-1){plPlay(PL.i+1)}else if(PL.mode==='surah'&&S.set.cont!==false)plNext();else{PL.playing=false;plUI()}});
 /* keep going into the next surah without stopping */
 function plNext(){const n=PL.n+1;if(n>114){PL.playing=false;PL.file='';plUI();return}PL.playing=true;
- loadSurah(n).then(()=>{if(!PL.playing)return;const follow=S.tab==='quran'&&!S.qlist&&S.surah===PL.n;PL.n=n;if(follow){S.surah=n;save();RS=null;render();scrollTo(0,0)}
+ loadSurah(n).catch(e=>{if(builtin(n))return builtin(n);throw e}).then(()=>{if(!PL.playing)return;const follow=S.tab==='quran'&&!S.qlist&&S.surah===PL.n;PL.n=n;if(follow){S.surah=n;save();RS=null;render();scrollTo(0,0)}
   const r=rcNow();plPlay(r.t==='s'?-1:(n===9?0:-1),true)}).catch(()=>{PL.playing=false;plMsg('The next surah isn’t downloaded yet and there’s no internet.');plUI()})}
 function plStop(){PL.playing=false;try{AU.pause()}catch(e){}plUI()}
 /* lock-screen / headphone controls */
