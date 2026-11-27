@@ -1,4 +1,4 @@
-name: Deploy Harfora
+name: Deploy Harf Ilm
 on:
   push:
     branches: [main]

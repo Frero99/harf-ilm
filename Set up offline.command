@@ -1,10 +1,10 @@
 #!/bin/bash
-# Harfora on your Mac: one-time offline setup. Run once while online (re-run to resume).
-# Downloads the full Quran text, the fonts, and recitations, and creates Harfora.app.
+# Harf Ilm on your Mac: one-time offline setup. Run once while online (re-run to resume).
+# Downloads the full Quran text, the fonts, and recitations, and creates "Harf Ilm.app".
 # Non-interactive use:  HARFORA_FULL="haramain"  (complete Quran for all 10 Haramain imams)
 #                       HARFORA_FULL="2 5"       (complete Quran for reciters 2 and 5)
 cd "$(dirname "$0")" || exit 1
-echo ""; echo "  Harfora — offline setup"; echo "  ------------------------"
+echo ""; echo "  Harf Ilm — offline setup"; echo "  ------------------------"
 mkdir -p fonts audio data/quran
 ok=0; fail=0
 dl(){ if [ -s "$2" ]; then ok=$((ok+1)); return; fi
@@ -72,16 +72,16 @@ for p in 1:001 6:006 12:010 13:013 14:014 15:015 16:016 17:017 18:018 23:023 25:
 echo "       Duas, ruqyah and more reciters..."
 command -v python3 >/dev/null && python3 scripts/fetch-extras.py || echo "       (python3 not found: skipped duas, ruqyah and the extra reciters)"
 
-echo "  4/4  Creating the Harfora app..."
+echo "  4/4  Creating the Harf Ilm app..."
 HERE="$(pwd)"
-osacompile -o "$HERE/Harfora.app" -e "set p to \"$HERE/index.html\"
+osacompile -o "$HERE/Harf Ilm.app" -e "set p to \"$HERE/index.html\"
 try
   do shell script \"open -na 'Google Chrome' --args --app=file://\" & quoted form of p
 on error
   do shell script \"open \" & quoted form of p
-end try" >/dev/null 2>&1 && echo "       Harfora.app created."
+end try" >/dev/null 2>&1 && echo "       Harf Ilm.app created."
 TOTAL=$(find audio -name '*.mp3' | wc -l | tr -d ' ')
 echo ""; echo "  Done. Quran text: $(ls data/quran/*.js 2>/dev/null | wc -l | tr -d ' ')/114 surahs · recitation files: $TOTAL"
-echo "  Open Harfora.app (or index.html) to start."
+echo "  Open Harf Ilm.app (or index.html) to start."
 [ -z "$HARFORA_FULL" ] && open "$HERE/index.html"
 exit 0

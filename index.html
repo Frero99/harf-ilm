@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Harfora — Arabic & Quran</title>
+<title>Harf Ilm — Arabic & Quran</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#04100c">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Harfora">
+<meta name="apple-mobile-web-app-title" content="Harf Ilm">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -361,7 +361,7 @@ body.hasmini .app{padding-bottom:250px}
 <button data-tab="me"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>Me</button>
 </div></nav>
 
-<div id="intro" hidden role="dialog" aria-modal="true" aria-label="Welcome to Harfora"><canvas id="introfx" aria-hidden="true"></canvas><div class="scene" id="scene"></div></div>
+<div id="intro" hidden role="dialog" aria-modal="true" aria-label="Welcome to Harf Ilm"><canvas id="introfx" aria-hidden="true"></canvas><div class="scene" id="scene"></div></div>
 <div class="mini" id="mini" hidden aria-label="Quran player"></div>
 <div class="modal" id="pick" hidden></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -633,7 +633,7 @@ const legend=()=>`<div class="leg">${TJLEG.map(([k,n])=>`<span><i class="tjd-${k
 
 /* reciters. t:'s' = one file per surah (mp3quran.net etc.) with āyah timings; otherwise āyah-by-āyah files from everyayah.com */
 const ACHL={33:1,60:1,61:1,64:1,67:1,68:1,69:1,70:1,71:1,88:1,89:1,90:1,97:1,98:1,99:1,100:1,101:1,102:1,103:1,104:1,105:1,106:1,107:1,108:1,109:1,110:1,111:1,112:1,113:1,114:1};
-const ACHM={1:'001',6:'006',12:'010',13:'013',14:'014',15:'015',16:'016',17:'017',18:'018',23:'023',25:'025',35:'035',36:'036',37:'037',44:'044',45:'045',46:'046',47:'047',48:'048',49:'049',50:'050',52:'052',53:'053',54:'054',55:'055',56:'056',57:'057',58:'058',59:'059',79:'079',80:'080',82:'082',87:'087',91:'091',92:'092',93:'093',94:'094',95:'095',96:'096'};
+const ACHM={1:'001',12:'010',13:'013',14:'014',15:'015',16:'016',17:'017',18:'018',23:'023',25:'025',35:'035',36:'036',37:'037',44:'044',45:'045',46:'046',47:'047',48:'048',49:'049',50:'050',52:'052',53:'053',54:'054',55:'055',56:'056',57:'057',58:'058',59:'059',79:'079',80:'080',82:'082',87:'087',91:'091',92:'092',93:'093',94:'094',95:'095',96:'096'};
 const MS='https://cdn.mp3quran.net/audio/';
 /* ea: āyah-by-āyah files on everyayah.com (used for the downloaded Mac folder); ms: the same reciter as one file per surah with exact āyah timings on mp3quran.net (used online: gapless, with a timeline) */
 const RECITERS=[
@@ -648,16 +648,19 @@ const RECITERS=[
 {f:'Hudhaify_128kbps',name:'Ali Al-Hudhaify',h:1,ea:1,ms:{src:MS+'ali-hudhaifi/r1/',read:74}},
 {f:'Muhammad_Ayyoub_128kbps',name:'Muhammad Ayyub',h:1,ea:1,ms:{src:MS+'muhammad-ayyub/r1/',read:109}},
 {f:'ahmad-ajmi',name:'Ahmad Al-Ajmy',h:0,t:'s',src:MS+'ahmad-ajmi/r1/',read:5},
-{f:'badr-turki',name:'Badr Al-Turki',h:0,t:'s',src:MS+'badr-turki/r1/',note:'Exact āyah timings aren\u2019t published for Sheikh Badr Al-Turki, so the whole surah plays with a timeline but āyahs aren\u2019t highlighted.'},
+{f:'badr-turki',name:'Badr Al-Turki',h:0,t:'s',src:MS+'badr-turki/r1/',note:'Exact āyah timings aren\u2019t published for Sheikh Badr Al-Turki, so the highlight and scrolling follow an estimate based on the length of each āyah.'},
 {f:'minshawi',name:'Muhammad Siddiq Al-Minshawi · Hafs',h:0,t:'s',src:MS+'muhammad-minshawi/r1/',read:112},
-{f:'ibn-achoura',name:'Abdul Muttalib Ibn Achoura · Asbahani',h:0,t:'s',src:'https://podcasts.qurancentral.com/abdul-muttalib-ibn-achoura-asbahani/abdul-muttalib-ibn-achoura-',map:ACHM,local:ACHL,note:'Recited in the Asbahani narration (Warsh \u2192 al-Asbahani), so some words differ from the Hafs text shown, and āyahs aren\u2019t highlighted. He has only recorded part of the Quran in this narration: 39 surahs stream online, and 69 surahs are in your downloaded Harfora folder on your Mac (it also has the ones published on midad.com).'},
+{f:'ibn-achoura',name:'Abdul Muttalib Ibn Achoura · Asbahani',h:0,t:'s',src:'https://podcasts.qurancentral.com/abdul-muttalib-ibn-achoura-asbahani/abdul-muttalib-ibn-achoura-',map:ACHM,local:ACHL,note:'Recited in the Asbahani narration (Warsh \u2192 al-Asbahani), so some words differ from the Hafs text shown. Exact āyah timings aren\u2019t published for him, so the highlight and scrolling follow an estimate. He has only recorded part of the Quran: 38 surahs stream online and 68 are in the downloaded Harfora folder on your Mac. Surahs he hasn\u2019t recorded are not offered for him.'},
 {f:'Alafasy_128kbps',name:'Mishary Alafasy',h:0,ea:1,ms:{src:MS+'mishary-alafasy/r1/',read:123}},
 {f:'Nasser_Alqatami_128kbps',name:'Nasser Al-Qatami',h:0,ea:1,ms:{src:MS+'nasser-qatami/r1/',read:86}},
 {f:'Ghamadi_40kbps',name:'Saad Al-Ghamdi',h:0,ea:1,ms:{src:MS+'saad-ghamdi/r1/',read:30}}];
 const IS_FILE=location.protocol==='file:';
 RECITERS.forEach(r=>{if(r.ms&&!IS_FILE){r.src=r.ms.src;r.read=r.ms.read}});
 const isS=r=>r.t==='s'||(!!r.ms&&!IS_FILE);
-const rcNow=()=>RECITERS.find(r=>r.f===S.set.reciter)||RECITERS[0];
+const rcPref=()=>RECITERS.find(r=>r.f===S.set.reciter)||RECITERS[0];
+/* the reciter actually used for surah n: your choice if he has recorded it, otherwise the first reciter who has */
+const rcFor=n=>{const p=rcPref();return rcHas(p,n)?p:(RECITERS.find(r=>rcHas(r,n))||RECITERS[0])};
+const rcNow=()=>rcFor(PL.n||S.surah||1);
 const rcHas=(r,n)=>!isS(r)||(r.map?(!!r.map[n]||(IS_FILE&&!!(r.local||{})[n])):!(r.miss||[]).includes(n));
 const surahFile=(r,n,online)=>online&&!(r.map&&!r.map[n])?(r.map?r.src+r.map[n]+'.mp3':r.src+p3(n)+'.mp3'):`audio/${r.f}/${p3(n)}.mp3`;
 const p3=n=>String(n).padStart(3,'0');
@@ -1104,7 +1107,7 @@ function showIntro(){OB.step=0;OB.daily=S.set.goal||20;$('#intro').hidden=false;
 function introScene(){const sc=$('#scene');const dots=n=>`<div class="dots">${[1,2,3].map(i=>`<i class="${i===n?'on':''}"></i>`).join('')}</div>`;
 const ch=(k,v,ic,t,sub,cur)=>`<button class="choice" data-act="ob" data-k="${k}" data-v="${v}" aria-pressed="${cur===v}"><span class="ic">${ic}</span><span>${t}<small>${sub}</small></span></button>`;
 let h='';
-if(OB.step===0)h=`<div class="bigstar">${STAR3D}</div><h1 class="ititle sh" lang="ar">حَرْف</h1><p class="iname">HARFORA</p><p class="itag">Learn the language of the Quran,<br>one letter at a time.</p><button class="btn gold ibtn shine" data-act="obnext" style="min-width:220px">Begin the journey</button>`;
+if(OB.step===0)h=`<div class="bigstar">${STAR3D}</div><h1 class="ititle sh" lang="ar">حَرْفُ عِلْم</h1><p class="iname">HARF ILM</p><p class="itag">Learn the language of the Quran,<br>one letter at a time.</p><button class="btn gold ibtn shine" data-act="obnext" style="min-width:220px">Begin the journey</button>`;
 if(OB.step===1)h=`<div class="q">${dots(1)}<h2 style="margin-top:14px">What brings you to Arabic?</h2><p>We'll shape your path around it.</p></div><div class="choices">${ch('goal','quran','ق','Understand the Quran','Know what you recite in ṣalāh','',OB.goal)}${ch('goal','speak','ك','Speak Arabic daily','Greetings, work, the masjid, the taxi',OB.goal)}${ch('goal','both','ح','Both, in shāʾ Allāh','The full path, beginner to advanced',OB.goal)}${ch('goal','degree','ع','Prepare for Islamic studies','Build towards a degree',OB.goal)}</div><button class="btn gold w" data-act="obnext">Continue</button>`;
 if(OB.step===2)h=`<div class="q">${dots(2)}<h2 style="margin-top:14px">How much Arabic do you know?</h2><p>Be honest. You can always go back.</p></div><div class="choices">${ch('level','new','ا','I’m brand new','Start from the alphabet',OB.level)}${ch('level','letters','ب','I know the letters','Skip ahead to the vowel marks',OB.level)}${ch('level','read','بَ','I can read with vowels','Start with greetings and phrases',OB.level)}</div><button class="btn gold w" data-act="obnext">Continue</button>`;
 if(OB.step===3)h=`<div class="q">${dots(3)}<h2 style="margin-top:14px">Choose your daily goal</h2><p>Small and steady beats big and rare.</p></div><div class="choices">${ch('daily',10,'5','Casual','About 5 minutes a day · 10 XP',OB.daily)}${ch('daily',20,'10','Regular','About 10 minutes a day · 20 XP',OB.daily)}${ch('daily',30,'15','Serious','About 15 minutes a day · 30 XP',OB.daily)}${ch('daily',50,'20','Intense','20+ minutes a day · 50 XP',OB.daily)}</div><button class="btn gold w" data-act="obnext">Continue</button>`;
@@ -1118,7 +1121,7 @@ S.tab='learn';save();SND.win();const it=$('#intro');it.querySelector('.scene').c
 
 /* ---------------- views ---------------- */
 function topbar(){const L=levelOf(S.xp);
-$('#top').innerHTML=`<div class="logo"><span class="gt">Harfora</span> <span class="ar gt" lang="ar">حَرْف</span></div>
+$('#top').innerHTML=`<div class="logo"><span class="gt">Harf Ilm</span> <span class="ar gt" lang="ar">حَرْفُ عِلْم</span></div>
 <span class="pill lv" title="Level ${L.n}: ${esc(L.title)}">Lv ${L.n}</span><span class="pill ${curStreak()?'flame':''}" title="Day streak">${IC.flame}${curStreak()}</span><span class="pill" title="Total XP">${IC.gem}${S.xp}</span>`;}
 
 function ring(){const p=Math.min(1,dayXp()/S.set.goal),c=2*Math.PI*44;
@@ -1174,11 +1177,12 @@ return list.length?list.map(m=>`<div class="srwrap"><button class="srow" data-ac
 function vQuran(){if(S.qlist)return vSurahList();const n=S.surah;const s=surahNow(n);const m=META[n-1];
 if(!QCACHE[n]&&!QTRY[n])loadSurah(n).then(()=>{if(S.tab==='quran'&&S.surah===n&&!S.qlist){const y=scrollY;render();scrollTo(0,y)}}).catch(()=>{if(S.tab==='quran'&&S.surah===n&&!S.qlist)render()});
 const nav=`<div class="qnav"><button class="btn ghost" data-act="qlist" style="min-height:44px;font-size:15px">‹ All surahs</button><span class="seg"><button data-act="qnav" data-d="-1" ${n<=1?'disabled':''} aria-label="Previous surah">‹</button><button data-act="qnav" data-d="1" ${n>=114?'disabled':''} aria-label="Next surah">›</button></span></div>`;
-if(!s){const err=QERR[n];return nav+`<h2 class="ar qr" lang="ar" style="text-align:center;font-size:36px;margin:14px 0 0">سورة ${m.ar}</h2><p class="muted" style="text-align:center;margin:0">${m.n}. ${esc(m.name)} · ${esc(m.en)} · ${m.ay} āyāt</p><div class="card" style="text-align:center">${err?`<p><b>This surah isn’t downloaded yet.</b></p><p class="muted small">Run “Set up offline” in the Harfora folder once while online and the whole Quran works offline. Or connect to the internet and open the downloaded Harfora app (the claude.ai preview can only show the built-in surahs).</p><button class="btn ghost" data-act="qretry">Try again</button>`:`<div class="starwrap" style="margin:0 auto">${STAR3D}</div><p class="muted">Loading the surah…</p>`}</div>`}
-const st=S.set;const rc=RECITERS.find(r=>r.f===st.reciter)||RECITERS[0];
+if(!s){const err=QERR[n];return nav+`<h2 class="ar qr" lang="ar" style="text-align:center;font-size:36px;margin:14px 0 0">سورة ${m.ar}</h2><p class="muted" style="text-align:center;margin:0">${m.n}. ${esc(m.name)} · ${esc(m.en)} · ${m.ay} āyāt</p><div class="card" style="text-align:center">${err?`<p><b>This surah isn’t downloaded yet.</b></p><p class="muted small">Run “Set up offline” in the Harfora folder once while online and the whole Quran works offline. Or connect to the internet and open the downloaded Harf Ilm app (the claude.ai preview can only show the built-in surahs).</p><button class="btn ghost" data-act="qretry">Try again</button>`:`<div class="starwrap" style="margin:0 auto">${STAR3D}</div><p class="muted">Loading the surah…</p>`}</div>`}
+const st=S.set;const rc=rcFor(n);
 const tg=(k,l)=>`<div class="row"><span>${l}</span><button class="switch" role="switch" aria-checked="${!!st[k]}" data-act="qset" data-k="${k}" aria-label="${l}"></button></div>`;
 let h=nav+`<div class="card" style="padding-bottom:10px"><h2>Listen & read</h2>
-<div class="row"><label for="rcsel">Reciter</label><select id="rcsel"><optgroup label="Imams of the Two Holy Mosques">${RECITERS.filter(r=>r.h).map(r=>`<option value="${r.f}" ${r===rc?'selected':''}>${r.name}</option>`).join('')}</optgroup><optgroup label="Other reciters">${RECITERS.filter(r=>!r.h).map(r=>`<option value="${r.f}" ${r===rc?'selected':''}>${r.name}</option>`).join('')}</optgroup></select></div>
+<div class="row"><label for="rcsel">Reciter</label><select id="rcsel">${(()=>{const av=RECITERS.filter(r=>rcHas(r,n));const g=(h,l)=>{const L=av.filter(r=>!!r.h===h);return L.length?`<optgroup label="${l}">${L.map(r=>`<option value="${r.f}" ${r===rc?'selected':''}>${esc(r.name)}</option>`).join('')}</optgroup>`:''};return g(true,'Imams of the Two Holy Mosques')+g(false,'Other reciters')})()}</select></div>
+${rcPref()!==rc?`<p class="small" style="color:var(--g2)">${esc(rcPref().name)} hasn\u2019t recorded S\u016brat ${esc(m.name)}, so ${esc(rc.name)} recites it. Your choice comes back on the surahs he has recorded.</p>`:''}
 <div class="row"><span>Repeat each āyah</span><div class="seg">${[1,3,5].map(n=>`<button data-act="qrep" data-v="${n}" aria-pressed="${st.rep===n}">${n}×</button>`).join('')}</div></div>
 <div class="row"><span>Speed</span><div class="seg">${[0.75,1,1.25].map(n=>`<button data-act="qspd" data-v="${n}" aria-pressed="${st.speed===n}">${n}×</button>`).join('')}</div></div>
 <div class="row"><span>Play āyāt</span><span style="display:flex;gap:6px;align-items:center"><select id="rfa" aria-label="From āyah">${s.ayat.map((_,i)=>`<option value="${i+1}" ${i+1===(S.rf||1)?'selected':''}>${i+1}</option>`).join('')}</select><span class="muted">to</span><select id="rta" aria-label="To āyah">${s.ayat.map((_,i)=>`<option value="${i+1}" ${i+1===Math.min(S.rt||s.ayat.length,s.ayat.length)?'selected':''}>${i+1}</option>`).join('')}</select></span></div>
@@ -1231,13 +1235,13 @@ function vSurahList(){const v=S.qview||'surahs';let h=`<div class="card"><h2>The
 /* "add to playlist" sheet */
 let PICK=null;
 function pickOpen(it){PICK=it;const m=$('#pick');const pls=S.pls||[];
- m.innerHTML=`<div class="box" role="dialog" aria-modal="true" aria-label="Add to playlist"><h2 style="margin-top:0">Add to a playlist</h2><p class="muted small">${esc(rangeText(it))} · ${esc(rcName(S.set.reciter))}</p>
+ m.innerHTML=`<div class="box" role="dialog" aria-modal="true" aria-label="Add to playlist"><h2 style="margin-top:0">Add to a playlist</h2><p class="muted small">${esc(rangeText(it))} · ${esc(rcFor(it.n).name)}</p>
  ${it.n===it.n2?`<div class="row"><span>From āyah</span><select id="pkf">${Array.from({length:META[it.n-1].ay},(_,i)=>`<option ${i+1===it.a?'selected':''}>${i+1}</option>`).join('')}</select></div><div class="row"><span>To āyah</span><select id="pkt">${Array.from({length:META[it.n-1].ay},(_,i)=>`<option ${i+1===it.a2?'selected':''}>${i+1}</option>`).join('')}</select></div>`:''}
  ${pls.map(p=>`<button class="srow" data-act="pkadd" data-id="${p.id}" style="width:100%;margin:6px 0"><span class="sname"><b>${esc(p.name)}</b><small>${(p.items||[]).length} items</small></span>${I2.plus.replace('<svg','<svg width="22" height="22"')}</button>`).join('')}
  <div class="row"><input id="pknew" class="search" placeholder="${pls.length?'Or a new playlist':'New playlist name'}" style="flex:1" aria-label="New playlist name"><button class="btn gold" data-act="pkadd" data-id="" style="min-height:48px">Create & add</button></div>
  <button class="btn ghost" data-act="pkclose" style="width:100%;margin-top:8px">Cancel</button></div>`;m.hidden=false}
 function pickClose(){$('#pick').hidden=true;PICK=null}
-function pickAdd(id){if(!PICK)return;const it=Object.assign({},PICK,{rc:S.set.reciter});const f=$('#pkf'),t=$('#pkt');if(f&&t){let a=+f.value,b=+t.value;if(b<a)[a,b]=[b,a];it.a=a;it.a2=b}
+function pickAdd(id){if(!PICK)return;const it=Object.assign({},PICK,{rc:rcFor(PICK.n).f});const f=$('#pkf'),t=$('#pkt');if(f&&t){let a=+f.value,b=+t.value;if(b<a)[a,b]=[b,a];it.a=a;it.a2=b}
  S.pls=S.pls||[];let p=S.pls.find(x=>x.id===id);if(!p){const nm=($('#pknew')||{}).value||'';p={id:'p'+Date.now(),name:nm.trim()||`Playlist ${S.pls.length+1}`,items:[]};S.pls.push(p)}
  p.items.push(it);save();pickClose();toast('Added to playlist',`${rangeText(it)} → ${p.name}`,IC.check);if(S.tab==='quran'&&S.qlist)render()}
 
@@ -1268,7 +1272,7 @@ const RQREC=[['Maher Al-Muaiqly','Maher-Al-Meaqli-Roqia2','maher'],['Mishary Ala
 function rqTracks(k){const [nm,id,p]=RQREC[k];return RQPARTS.map(([f,t],j)=>{const file=`${p}-${f==='3thab'&&p==='minshawi'?'3htab':f}.mp3`;return{title:t,sub:nm+' · 128 kbps',src:AO+id+'/'+file,local:`audio/ruqyah/${id}-${file}`,id:`rq-${k}-${j}`}})}
 const RQFULL=[{title:'Complete ruqyah (59 min)',sub:'Mishary Alafasy · 128 kbps',src:AO+'RuqyahAs-shariahBySheikhMisharyRashidAl-afasy/QuranI-podDownloding.mp3',local:'audio/ruqyah/alafasy-full.mp3',id:'rq-f-0'}];
 function vRuqya(){const rc=rcNow();let h=`<div class="card"><h2>Ruqyah</h2><p class="muted small">The ruqyah verses of the Quran with the text in front of you, and complete high-quality ruqyah recordings by the imams.</p>
- <h3 class="sect" style="margin-top:6px">Ruqyah verses · read and listen</h3><p class="muted small">Recited by your chosen reciter (${esc(rc.name)}). Change the reciter inside any surah.</p><div class="confirm"><button class="btn gold" data-act="rqv" data-i="0">${I2.play.replace('<svg','<svg width="20" height="20"')} Play all ${RUQ.length}</button><button class="btn ghost" data-act="rqsave">${I2.plus.replace('<svg','<svg width="20" height="20"')} Save as playlist</button></div></div>`;
+ <h3 class="sect" style="margin-top:6px">Ruqyah verses · read and listen</h3><p class="muted small">Recited by your chosen reciter (${esc(rcPref().name)}; where he hasn\u2019t recorded a passage, another imam recites it). Change the reciter inside any surah.</p><div class="confirm"><button class="btn gold" data-act="rqv" data-i="0">${I2.play.replace('<svg','<svg width="20" height="20"')} Play all ${RUQ.length}</button><button class="btn ghost" data-act="rqsave">${I2.plus.replace('<svg','<svg width="20" height="20"')} Save as playlist</button></div></div>`;
  h+=RUQ.map((it,i)=>`<div class="prow ${PL.qid==='ruqyah'&&PL.qi===i&&PL.playing?'on':''}"><button class="pmain" data-act="rqopen" data-i="${i}"><b>${i+1}. ${esc(rangeText(it))}</b><small>${it.n}:${it.a}${it.a2>it.a?'–'+it.a2:''}</small></button>${ib('rqv',I2.play,'Play from here',`data-i="${i}"`)}</div>`).join('');
  h+=`<div class="card"><h3 class="sect" style="margin-top:0">Complete ruqyah recordings</h3><p class="muted small">From the “Kalam Allah” series, 128 kbps. Each has four parts.</p></div>`;
  RQREC.forEach((r,k)=>{const tr=rqTracks(k);h+=`<div class="card" style="padding-bottom:8px"><div class="qnav" style="margin:0"><b>${esc(r[0])}</b><button class="btn ghost" data-act="rqrec" data-k="${k}" data-i="0" style="min-height:44px">${I2.play.replace('<svg','<svg width="18" height="18"')} All 4</button></div>${tr.map((t,j)=>`<div class="prow trk" id="${t.id}"><button class="pmain" data-act="rqrec" data-k="${k}" data-i="${j}"><b>${esc(t.title)}</b></button>${ib('rqrec',I2.play,'Play '+esc(t.title),`data-k="${k}" data-i="${j}"`)}</div>`).join('')}</div>`});
@@ -1283,22 +1287,25 @@ const AU=new Audio();AU.preload='auto';
 const PL={playing:false,n:0,i:0,left:0,mode:'surah',err:'',file:'',tm:null,end:null,q:null,qid:'',qi:0,rleft:1,item:null,userScroll:0,trk:null,hold:false,seeking:false};
 const TIM={};window.TIMING_LOAD=(read,n,t)=>{TIM[read+':'+n]=t};
 function plSurah(){return surahNow(PL.n)||SURAHS[0]}
-function plSrc(i,online){const s=plSurah();const sn=i<0?1:s.n,an=i<0?1:i+1;return online?audioUrl(S.set.reciter,sn,an):`audio/${S.set.reciter}/${p3(sn)}${p3(an)}.mp3`}
+function plSrc(i,online){const s=plSurah();const sn=i<0?1:s.n,an=i<0?1:i+1;const f=rcNow().f;return online?audioUrl(f,sn,an):`audio/${f}/${p3(sn)}${p3(an)}.mp3`}
 function plMsg(t){PL.err=t||'';const m=$('#qmsg');if(m)m.textContent=PL.err;if(t&&S.tab!=='quran')toast('Recitation',t,IC.spk)}
 function loadTiming(r,n){const k=r.read+':'+n;if(!r.read)return Promise.resolve(null);if(TIM[k])return Promise.resolve(TIM[k]);
  return new Promise(res=>{const online=()=>fetch(`https://www.mp3quran.net/api/v3/ayat_timing?surah=${n}&read=${r.read}`).then(x=>x.ok?x.json():null).then(j=>{if(Array.isArray(j)&&j.length){TIM[k]=j.map(a=>[a.ayah,a.start_time/1000,a.end_time/1000]);res(TIM[k])}else res(null)}).catch(()=>res(null));
   if(!IS_FILE)return online();const sc=document.createElement('script');sc.src=`audio/${r.f}/${p3(n)}.t.js`;sc.onload=()=>TIM[k]?res(TIM[k]):online();sc.onerror=online;document.head.append(sc)})}
+/* reciters with no published āyah timings: spread the āyāt over the recording by their length (letters), after the opening basmala */
+function estTiming(n,dur){const s=surahNow(n);if(!s||!dur||!isFinite(dur))return null;const L=a=>a.reduce((x,w)=>x+String(w.ar||'').replace(/[^\u0621-\u064A\u0671-\u06D3]/g,'').length,0)+7;
+ const w=s.ayat.map(L);const lead=1.2;const bas=(n!==1&&n!==9)?26:0;const W=w.reduce((a,b)=>a+b,0)+bas;const k=(dur-lead-0.8)/W;let t=lead+bas*k;const out=[];w.forEach((x,i)=>{out.push([i+1,t,t+x*k]);t+=x*k});return out}
 function tmAyah(t){const tm=PL.tm;if(!tm)return -2;let k=-1;for(let j=0;j<tm.length;j++){if(t>=tm[j][1])k=tm[j][0]-1;else break}return k}
 function plGo(){const p=AU.play();if(p&&p.catch)p.catch(e=>{if(e&&e.name==='NotAllowedError'){PL.playing=false;plUI();return}if(e&&e.name==='AbortError')return;if(!PL.local)plFail()})}
 function plPlay(i,auto){const r=rcNow();PL.trk=null;PL.i=i;PL.left=S.set.rep;plMsg('');PL.playing=true;PL.local=IS_FILE;
  if(isS(r)){const n=plSurah().n;if(!rcHas(r,n)){PL.playing=false;plMsg(`${r.name} has no recording of Sūrat ${sName(n)}. Pick another reciter for it.`);plUI();if(auto)plAfterSurah();return}
-  const want=n+'|'+r.f;const ti=i;PL.hold=true;const seek=()=>{if(want!==PL.file||PL.i!==ti||AU.readyState<1)return;if(!r.read){PL.hold=false;return}if(!PL.tm)return;if(ti>=0){const a=PL.tm.find(x=>x[0]===ti+1);if(a&&Math.abs(AU.currentTime-a[1])>0.3)try{AU.currentTime=a[1]}catch(e){}}else if(AU.currentTime>0.5)try{AU.currentTime=0}catch(e){}PL.hold=false};
-  loadTiming(r,n).then(tm=>{if(PL.file!==want)return;PL.tm=tm;seek();plUI()});
-  if(PL.file!==want){PL.file=want;PL.tm=TIM[r.read+':'+n]||null;AU.src=surahFile(r,n,!PL.local);AU.addEventListener('loadedmetadata',seek,{once:true})}else seek();
+  const want=n+'|'+r.f;const ti=i;PL.hold=true;const seek=()=>{if(want!==PL.file||PL.i!==ti||AU.readyState<1)return;if(!PL.tm&&PL.tmDone&&isFinite(AU.duration)){PL.tm=estTiming(n,AU.duration);PL.tmEst=!!PL.tm}if(!PL.tm)return;if(ti>=0){const a=PL.tm.find(x=>x[0]===ti+1);if(a&&Math.abs(AU.currentTime-a[1])>0.3)try{AU.currentTime=a[1]}catch(e){}}else if(AU.currentTime>0.5)try{AU.currentTime=0}catch(e){}PL.hold=false};
+  loadTiming(r,n).then(tm=>{if(PL.file!==want)return;PL.tm=tm;PL.tmEst=false;PL.tmDone=true;seek();plUI()});
+  if(PL.file!==want){PL.file=want;PL.tmDone=false;PL.tm=TIM[r.read+':'+n]||null;AU.src=surahFile(r,n,!PL.local);AU.addEventListener('loadedmetadata',seek,{once:true})}else seek();
   AU.playbackRate=S.set.speed;plGo();plUI(true);plMeta();plTick();return}
  PL.file='';PL.tm=null;PL.hold=false;AU.src=plSrc(i,!PL.local);AU.playbackRate=S.set.speed;plGo();plUI(true);plMeta();plPrefetch();tlBuild(plSurah().n)}
-function plPrefetch(){if(PL.local||isS(rcNow()))return;const s=plSurah();const nx=[];for(let k=PL.i+1;k<=PL.i+3&&k<s.ayat.length;k++)nx.push(audioUrl(S.set.reciter,s.n,k+1));
- if(PL.i+3>=s.ayat.length&&s.n<114){nx.push(audioUrl(S.set.reciter,s.n+1,1));loadSurah(s.n+1).catch(()=>{})}
+function plPrefetch(){if(PL.local||isS(rcNow()))return;const s=plSurah();const nx=[];for(let k=PL.i+1;k<=PL.i+3&&k<s.ayat.length;k++)nx.push(audioUrl(rcNow().f,s.n,k+1));
+ if(PL.i+3>=s.ayat.length&&s.n<114){const nr=rcFor(s.n+1);if(!isS(nr))nx.push(audioUrl(nr.f,s.n+1,1));loadSurah(s.n+1).catch(()=>{})}
  nx.forEach(u=>{if(!PF.has(u)){PF.add(u);fetch(u,{mode:'cors'}).then(r=>r.blob()).catch(()=>PF.delete(u))}})}
 const PF=new Set();
 /* timeline for āyah-by-āyah reciters: the files are constant-bitrate, so their sizes give exact durations */
@@ -1320,7 +1327,7 @@ function plFail(){PL.playing=false;plMsg('This recitation isn’t downloaded yet
 AU.addEventListener('error',()=>{if(!PL.playing)return;if(PL.trk){const it=PL.trk.list[PL.trk.idx];if(PL.local&&it.src){PL.local=false;AU.src=it.src;plGo();return}return plFail()}
  const r=rcNow();if(PL.local){PL.local=false;if(isS(r)){AU.src=surahFile(r,plSurah().n,true);const i=PL.i;AU.addEventListener('loadedmetadata',()=>{if(i>=0&&PL.tm){const a=PL.tm.find(x=>x[0]===i+1);if(a)try{AU.currentTime=a[1]}catch(e){}}PL.hold=false},{once:true})}else AU.src=plSrc(PL.i,true);AU.playbackRate=S.set.speed;plGo();return}plFail()});
 AU.addEventListener('playing',()=>{if(PL.playing&&!PL.file)plUI(false)});
-AU.addEventListener('loadedmetadata',plProg);
+AU.addEventListener('loadedmetadata',()=>{if(PL.file&&!PL.tm&&PL.tmDone){PL.tm=estTiming(PL.n,AU.duration);PL.tmEst=!!PL.tm;PL.hold=false;plUI()}plProg()});
 const atEnd=i=>PL.end&&PL.n===PL.end.n&&i>=PL.end.a-1;
 /* whole-surah files: highlight exactly when the reciter starts the next āyah (no look-ahead), repeat, stop after one āyah or at the end of a range */
 function tmCheck(){if(!PL.playing||!PL.file||!PL.tm||PL.hold)return;const t=AU.currentTime;const cur=PL.i>=0?PL.tm.find(x=>x[0]===PL.i+1):null;
@@ -1358,7 +1365,7 @@ function plStep(d){if(PL.trk){const t=PL.trk;const i=t.idx+d;if(i>=0&&i<t.list.l
  if(!PL.n)return;const s=plSurah();let i=PL.i+d;if(i<-1)i=-1;if(i>=s.ayat.length){PL.end=null;return plNext()}PL.mode=PL.mode==='one'?'one':'surah';plPlay(i)}
 function plClose(){plStop();PL.n=0;PL.trk=null;PL.item=null;PL.q=null;PL.end=null;plUI()}
 function plMeta(){if(!('mediaSession' in navigator)||(!PL.n&&!PL.trk))return;try{const t=PL.trk?PL.trk.list[PL.trk.idx]:null;
- navigator.mediaSession.metadata=new MediaMetadata({title:t?t.title:`Sūrat ${sName(PL.n)}`+(PL.i>=0?` · ${PL.i+1}`:''),artist:t?(t.sub||''):rcNow().name,album:t?'Harfora · Duas & Ruqyah':'Harfora · The Holy Quran',artwork:[{src:'icon-512.png',sizes:'512x512',type:'image/png'}]});
+ navigator.mediaSession.metadata=new MediaMetadata({title:t?t.title:`Sūrat ${sName(PL.n)}`+(PL.i>=0?` · ${PL.i+1}`:''),artist:t?(t.sub||''):rcNow().name,album:t?'Harf Ilm · Duas & Ruqyah':'Harf Ilm · The Holy Quran',artwork:[{src:'icon-512.png',sizes:'512x512',type:'image/png'}]});
  navigator.mediaSession.setActionHandler('play',plResume);navigator.mediaSession.setActionHandler('pause',plStop);
  navigator.mediaSession.setActionHandler('nexttrack',()=>{if(PL.trk)return plStep(1);PL.end=null;PL.mode='surah';plNext()});navigator.mediaSession.setActionHandler('previoustrack',()=>{if(PL.trk)return plStep(-1);if(PL.n>1){PL.end=null;PL.n-=2;PL.mode='surah';plNext()}});
  try{navigator.mediaSession.setActionHandler('seekto',e=>{if(e&&e.seekTime!=null&&(PL.trk||PL.file)){try{AU.currentTime=e.seekTime}catch(x){}}})}catch(x){}}catch(e){}}
@@ -1377,12 +1384,12 @@ function plUI(scroll){document.querySelectorAll('.ayah.playing,.dua.playing,.trk
  const viewing=S.tab==='quran'&&!S.qlist?surahNow(S.surah):null;const on=PL.playing&&viewing&&PL.n===viewing.n;
  if(on&&PL.i>-2){const a=document.getElementById('ay-'+(PL.i<0?'b':PL.i));if(a)a.classList.add('playing')}
  if(PL.trk&&PL.playing){const it=PL.trk.list[PL.trk.idx];if(it.id){const e=document.getElementById(it.id);if(e)e.classList.add('playing')}}
- if(PL.playing&&PL.n&&PL.i>=0){S.lastq={n:PL.n,a:PL.i+1,rc:S.set.reciter};const k=PL.n+':'+PL.i;if(k!==LASTMETA){LASTMETA=k;save();plMeta()}}
+ if(PL.playing&&PL.n&&PL.i>=0){S.lastq={n:PL.n,a:PL.i+1,rc:rcNow().f};const k=PL.n+':'+PL.i;if(k!==LASTMETA){LASTMETA=k;save();plMeta()}}
  const el=$('#mini');if(!el)return;const show=!!PL.n||!!PL.trk||!!viewing;el.hidden=!show;document.body.classList.toggle('hasmini',show);if(!show)return;
  const active=!!PL.n||!!PL.trk;let what,sub;
  if(PL.trk){const it=PL.trk.list[PL.trk.idx];what=esc(it.title);sub=esc(it.sub||'')+(PL.trk.list.length>1?` · ${PL.trk.idx+1}/${PL.trk.list.length}`:'')}
  else{const rc=rcNow();const sn=PL.n||viewing.n;const s=surahNow(sn);const tot=s?s.ayat.length:META[sn-1].ay;
-  what=!PL.n?`Play Sūrat ${esc(sName(sn))}`:(PL.file&&!PL.tm?`Sūrat ${esc(sName(sn))}`:`${esc(sName(sn))} · ${PL.i<0?'opening':'āyah '+(PL.i+1)+' of '+tot}`);
+  what=!PL.n?`Play Sūrat ${esc(sName(sn))}`:(PL.file&&!PL.tm?`Sūrat ${esc(sName(sn))}`:`${esc(sName(sn))} · ${PL.i<0?'opening':(PL.tmEst?'≈ ':'')+'āyah '+(PL.i+1)+' of '+tot}`);
   const extra=[PL.q?`playlist ${PL.qi+1}/${PL.q.length}`:'',PL.item&&PL.end&&!PL.q?rangeText(PL.item):'',S.set.rep>1?`repeat ${S.set.rep}×`:''].filter(Boolean).join(' · ');sub=esc(rc.name)+(extra?' · '+esc(extra):'')}
  el.innerHTML=`<div class="mrow">${active?ib('mprev',I2.prev,PL.trk?'Previous':'Previous āyah'):''}<button class="ib pp" data-act="${PL.playing?'qstop':(active?'mplay':'qplay')}" aria-label="${PL.playing?'Pause':'Play'}">${PL.playing?I2.pause:I2.play}</button>${active?ib('mnext',I2.next,PL.trk?'Next':'Next āyah'):''}
  <button class="pinfo" data-act="mopen" aria-label="Show what is playing"><b>${what}${PL.playing?'<span class="eq"><i></i><i></i><i></i></span>':''}</b>${sub}</button>${active?ib('mclose',I2.x,'Close player'):''}</div>
@@ -1464,7 +1471,7 @@ function offAudioUrls(f){const r=RECITERS.find(x=>x.f===f);if(r&&isS(r)){const u
 const u=[audioUrl(f,1,1)];META.forEach(m=>{for(let a=1;a<=m.ay;a++)u.push(audioUrl(f,m.n,a))});return [...new Set(u)]}
 function offCard(){if(location.protocol==='file:')return `<div class="card"><h2>Offline</h2><p class="muted small">You're using the Harfora folder. Everything you downloaded with “Set up offline” works without internet.</p></div>`;
 if(!CAN_SW)return '';setTimeout(offCounts,50);
-return `<div class="card"><h2>Save for offline</h2><p class="muted small">Save the Quran and the Haramain imams on this device, so they work with no internet. Each complete recitation is roughly 0.5–1.3 GB. Tip: install Harfora first (Share → Add to Home Screen on iPhone, or the install icon in Chrome's address bar on Mac).</p><div id="offbox">${offHtml()}</div></div>`}
+return `<div class="card"><h2>Save for offline</h2><p class="muted small">Save the Quran and the Haramain imams on this device, so they work with no internet. Each complete recitation is roughly 0.5–1.3 GB. Tip: install Harf Ilm first (Share → Add to Home Screen on iPhone, or the install icon in Chrome's address bar on Mac).</p><div id="offbox">${offHtml()}</div></div>`}
 
 function vMe(){const ld=LESSONS.filter(l=>S.done[l.id]).length;const v=arVoice();const L=levelOf(S.xp);S.ach=S.ach||{};
 return `<section class="hero" data-tilt><div class="starwrap">${STAR3D}</div><div><p class="small" style="color:var(--g1);font-weight:800">Level ${L.n}</p><h1>${esc(L.title.split(' · ')[0])}</h1><p>${esc(L.title.split(' · ')[1])} · ${L.need-L.cur} XP to level ${L.n+1}</p></div><div class="lvbar">Lv ${L.n}<i><b style="width:${Math.round(L.cur/L.need*100)}%"></b></i>Lv ${L.n+1}</div></section>
@@ -1634,7 +1641,7 @@ case 'duaall':duaPlayChapter(+t.dataset.id,0);break;
 case 'duachap':S.duaOpen=+t.dataset.id;render();scrollTo(0,0);duaPlayChapter(+t.dataset.id,0);break;
 case 'rqv':{const i=+t.dataset.i||0;plStart(RUQ[i],RUQ,'ruqyah',i);break}
 case 'rqopen':{const it=RUQ[+t.dataset.i];S.surah=it.n;S.qlist=false;S.jump={n:it.n,a:it.a};save();render();scrollTo(0,0);break}
-case 'rqsave':{S.pls=S.pls||[];S.pls.push({id:'p'+Date.now(),name:'Ruqyah verses',items:RUQ.map(x=>Object.assign({},x,{rc:S.set.reciter}))});save();toast('Saved','“Ruqyah verses” is now in your playlists.',IC.check);break}
+case 'rqsave':{S.pls=S.pls||[];S.pls.push({id:'p'+Date.now(),name:'Ruqyah verses',items:RUQ.map(x=>Object.assign({},x,{rc:rcPref().f}))});save();toast('Saved','“Ruqyah verses” is now in your playlists.',IC.check);break}
 case 'rqrec':trkPlay(rqTracks(+t.dataset.k),+t.dataset.i||0,'ruqyah');break;
 case 'rqfull':trkPlay(RQFULL,0,'ruqyah');break;
 case 'mprev':plStep(-1);break;

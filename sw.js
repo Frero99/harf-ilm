@@ -1,5 +1,5 @@
-/* Harfora service worker: makes the app, the Quran text and saved recitations work offline. */
-const SHELL='harfora-shell-v3', DATA='harfora-data', AUD='harfora-audio';
+/* Harf Ilm service worker: makes the app, the Quran text and saved recitations work offline. */
+const SHELL='harfora-shell-v4', DATA='harfora-data', AUD='harfora-audio';
 const SHELL_FILES=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png','./apple-touch-icon.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(SHELL).then(c=>c.addAll(SHELL_FILES)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('harfora-shell')&&k!==SHELL).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
