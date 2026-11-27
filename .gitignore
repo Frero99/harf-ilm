@@ -1,0 +1,6 @@
+audio/
+fonts/
+Harfora.app/
+*.part
+setup.log
+.DS_Store

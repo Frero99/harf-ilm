@@ -1,0 +1,29 @@
+/* Harfora service worker: makes the app, the Quran text and saved recitations work offline. */
+const SHELL='harfora-shell-v1', DATA='harfora-data', AUD='harfora-audio';
+const SHELL_FILES=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png','./apple-touch-icon.png'];
+self.addEventListener('install',e=>{e.waitUntil(caches.open(SHELL).then(c=>c.addAll(SHELL_FILES)).then(()=>self.skipWaiting()))});
+self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('harfora-shell')&&k!==SHELL).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
+
+async function ranged(req,res){ // Safari needs 206 range responses for audio
+  const range=req.headers.get('range'); if(!range||!res||res.status!==200) return res;
+  const buf=await res.arrayBuffer(); const m=/bytes=(\d*)-(\d*)/.exec(range); if(!m) return new Response(buf,{status:200,headers:res.headers});
+  const size=buf.byteLength; let start=m[1]?+m[1]:0, end=m[2]?+m[2]:size-1; if(!m[1]&&m[2]){start=size-+m[2];end=size-1}
+  end=Math.min(end,size-1);
+  return new Response(buf.slice(start,end+1),{status:206,headers:{'Content-Type':res.headers.get('Content-Type')||'audio/mpeg','Content-Range':`bytes ${start}-${end}/${size}`,'Content-Length':String(end-start+1),'Accept-Ranges':'bytes'}});
+}
+async function audio(req){
+  const c=await caches.open(AUD); const url=req.url;
+  let hit=await c.match(url);
+  if(!hit){ try{ const res=await fetch(url,{mode:'cors'}); if(res.ok){ await c.put(url,res.clone()); hit=res } else return res }catch(e){ return fetch(req) } }
+  return ranged(req,hit.clone());
+}
+async function cacheFirst(req,name){const c=await caches.open(name);const hit=await c.match(req.url);if(hit)return hit;const res=await fetch(req);if(res.ok)c.put(req.url,res.clone());return res}
+async function networkFirst(req,name){const c=await caches.open(name);try{const res=await fetch(req);if(res.ok)c.put(req.url,res.clone());return res}catch(e){const hit=await c.match(req.url,{ignoreSearch:false});if(hit)return hit;throw e}}
+self.addEventListener('fetch',e=>{
+  const req=e.request; if(req.method!=='GET') return; const u=new URL(req.url);
+  if(u.hostname==='everyayah.com'){e.respondWith(audio(req));return}
+  if(u.origin===location.origin&&/\/data\/quran\//.test(u.pathname)){e.respondWith(cacheFirst(req,DATA));return}
+  if(/fonts\.(googleapis|gstatic)\.com$/.test(u.hostname)){e.respondWith(cacheFirst(req,DATA));return}
+  if(u.hostname==='api.quran.com'){e.respondWith(networkFirst(req,DATA));return}
+  if(u.origin===location.origin){e.respondWith(networkFirst(req,SHELL).catch(()=>caches.match('./index.html')));return}
+});
