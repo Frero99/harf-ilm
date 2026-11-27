@@ -69,6 +69,9 @@ for p in 1:001 6:006 12:010 13:013 14:014 15:015 16:016 17:017 18:018 23:023 25:
   s=${p%%:*}; src=${p##*:}; out="audio/ibn-achoura/$(printf %03d "$s").mp3"; [ -s "$out" ] && continue
   curl -fsSL -A "Mozilla/5.0 (Macintosh)" --retry 2 -o "$out.part" "https://podcasts.qurancentral.com/abdul-muttalib-ibn-achoura-asbahani/abdul-muttalib-ibn-achoura-$src.mp3" && mv "$out.part" "$out" || rm -f "$out.part"; done
 
+echo "       Duas, ruqyah and more reciters..."
+command -v python3 >/dev/null && python3 scripts/fetch-extras.py || echo "       (python3 not found: skipped duas, ruqyah and the extra reciters)"
+
 echo "  4/4  Creating the Harfora app..."
 HERE="$(pwd)"
 osacompile -o "$HERE/Harfora.app" -e "set p to \"$HERE/index.html\"

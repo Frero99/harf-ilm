@@ -330,6 +330,22 @@ body.hasmini .app{padding-bottom:220px}
 .ayah{scroll-margin-top:96px}
 .ayah.flash{animation:flash 1.6s ease}
 @keyframes flash{0%,40%{box-shadow:0 0 0 2px var(--g2),0 0 30px rgba(212,175,55,.5)}100%{box-shadow:none}}
+.mini{flex-direction:column;align-items:stretch;gap:4px}
+.mrow{display:flex;align-items:center;gap:8px}
+.mprog{display:flex;align-items:center;gap:8px;font-size:12px;font-variant-numeric:tabular-nums;color:rgba(255,255,255,.85);padding:0 4px}
+.mprog span{min-width:46px;text-align:center}
+#mseek{flex:1;-webkit-appearance:none;appearance:none;height:22px;background:transparent;margin:0;--p:0%}
+#mseek::-webkit-slider-runnable-track{height:5px;border-radius:9px;background:linear-gradient(90deg,var(--g2) var(--p),rgba(255,255,255,.22) var(--p))}
+#mseek::-moz-range-track{height:5px;border-radius:9px;background:rgba(255,255,255,.22)}#mseek::-moz-range-progress{height:5px;border-radius:9px;background:var(--g2)}
+#mseek::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:#fff;margin-top:-6.5px;box-shadow:0 0 0 3px rgba(212,175,55,.6)}
+#mseek::-moz-range-thumb{width:18px;height:18px;border:0;border-radius:50%;background:#fff}
+#mseek:disabled{opacity:.4}
+body.hasmini .app{padding-bottom:250px}
+.dar{font-size:calc(26px * var(--qs,1));line-height:2;text-align:right}
+.rep{margin-inline-end:auto;align-self:center;font-weight:800;color:var(--g2);font-size:14px}
+.sect{font-family:var(--fd);font-size:16px;color:var(--g2);margin:18px 4px 6px}
+.dua.playing,.ayah.playing{border-color:var(--g2)}
+.trk.playing{border-color:var(--g2);box-shadow:0 0 0 1px var(--g2)}
 </style>
 </head>
 <body>
@@ -616,25 +632,34 @@ function wordView(words,wi){const w=words[wi];if(w.h)return{h:w.h,cls:new Set(w.
 const legend=()=>`<div class="leg">${TJLEG.map(([k,n])=>`<span><i class="tjd-${k}"></i>${n}</span>`).join('')}</div>`;
 
 /* reciters. t:'s' = one file per surah (mp3quran.net etc.) with āyah timings; otherwise āyah-by-āyah files from everyayah.com */
+const ACHL={33:1,38:1,60:1,61:1,64:1,67:1,68:1,69:1,70:1,71:1,88:1,89:1,90:1,97:1,98:1,99:1,100:1,101:1,102:1,103:1,104:1,105:1,106:1,107:1,108:1,109:1,110:1,111:1,112:1,113:1,114:1};
 const ACHM={1:'001',6:'006',12:'010',13:'013',14:'014',15:'015',16:'016',17:'017',18:'018',23:'023',25:'025',35:'035',36:'036',37:'037',44:'044',45:'045',46:'046',47:'047',48:'048',49:'049',50:'050',52:'052',53:'053',54:'054',55:'055',56:'056',57:'057',58:'058',59:'059',79:'079',80:'080',82:'082',87:'087',91:'091',92:'092',93:'093',94:'094',95:'095',96:'096'};
+const MS='https://cdn.mp3quran.net/audio/';
+/* ea: āyah-by-āyah files on everyayah.com (used for the downloaded Mac folder); ms: the same reciter as one file per surah with exact āyah timings on mp3quran.net (used online: gapless, with a timeline) */
 const RECITERS=[
-{f:'Abdurrahmaan_As-Sudais_192kbps',name:'Abdur-Rahman As-Sudais',h:1},
-{f:'MaherAlMuaiqly128kbps',name:'Maher Al-Muaiqly',h:1},
-{f:'Yasser_Ad-Dussary_128kbps',name:'Yasser Ad-Dossari',h:1},
-{f:'bandar-baleela',name:'Bandar Baleelah',h:1,t:'s',src:'https://cdn.mp3quran.net/audio/bandar-baleela/r1/',read:217},
-{f:'Abdullaah_3awwaad_Al-Juhaynee_128kbps',name:'Abdullah Awad Al-Juhany',h:1},
-{f:'Saood_ash-Shuraym_128kbps',name:'Saud Ash-Shuraim',h:1},
-{f:'Salah_Al_Budair_128kbps',name:'Salah Al-Budair',h:1},
-{f:'ahmad-humaid',name:'Ahmed Talib Hameed',h:1,t:'s',src:'https://cdn.mp3quran.net/audio/ahmad-humaid/r1/',read:137,miss:[9,14,16,17,23,24,33]},
-{f:'Hudhaify_128kbps',name:'Ali Al-Hudhaify',h:1},
-{f:'Muhammad_Ayyoub_128kbps',name:'Muhammad Ayyub',h:1},
-{f:'ibn-achoura',name:'Abdul Muttalib Ibn Achoura · Asbahani',h:0,t:'s',src:'https://podcasts.qurancentral.com/abdul-muttalib-ibn-achoura-asbahani/abdul-muttalib-ibn-achoura-',map:ACHM,note:'Recited in the Asbahani narration (from Warsh), so a few words differ from the Hafs text shown. Only 39 surahs are available, and āyahs aren\u2019t highlighted while he recites.'},
-{f:'Alafasy_128kbps',name:'Mishary Alafasy',h:0},
-{f:'Nasser_Alqatami_128kbps',name:'Nasser Al-Qatami',h:0},
-{f:'Ghamadi_40kbps',name:'Saad Al-Ghamdi',h:0}];
+{f:'Abdurrahmaan_As-Sudais_192kbps',name:'Abdur-Rahman As-Sudais',h:1,ea:1,ms:{src:MS+'abdulrahman-sudais/r1/',read:54}},
+{f:'MaherAlMuaiqly128kbps',name:'Maher Al-Muaiqly',h:1,ea:1},
+{f:'Yasser_Ad-Dussary_128kbps',name:'Yasser Ad-Dossari',h:1,ea:1,ms:{src:MS+'yasser-dosari/r1/',read:92}},
+{f:'bandar-baleela',name:'Bandar Baleelah',h:1,t:'s',src:MS+'bandar-baleela/r1/',read:217},
+{f:'Abdullaah_3awwaad_Al-Juhaynee_128kbps',name:'Abdullah Awad Al-Juhany',h:1,ea:1,ms:{src:MS+'abdullah-juhani/r1/',read:62}},
+{f:'Saood_ash-Shuraym_128kbps',name:'Saud Ash-Shuraim',h:1,ea:1,ms:{src:MS+'saud-shuraim/r1/',read:31}},
+{f:'Salah_Al_Budair_128kbps',name:'Salah Al-Budair',h:1,ea:1,ms:{src:MS+'salah-budair/r1/',read:43}},
+{f:'ahmad-humaid',name:'Ahmed Talib Hameed',h:1,t:'s',src:MS+'ahmad-humaid/r1/',read:137,miss:[9,14,16,17,23,24,33],note:'Sheikh Ahmed Talib Hameed\u2019s published recordings cover 107 surahs. Surahs 9, 14, 16, 17, 23, 24 and 33 have never been released as complete recordings (only short parts exist), so pick another reciter for those.'},
+{f:'Hudhaify_128kbps',name:'Ali Al-Hudhaify',h:1,ea:1,ms:{src:MS+'ali-hudhaifi/r1/',read:74}},
+{f:'Muhammad_Ayyoub_128kbps',name:'Muhammad Ayyub',h:1,ea:1,ms:{src:MS+'muhammad-ayyub/r1/',read:109}},
+{f:'ahmad-ajmi',name:'Ahmad Al-Ajmy',h:0,t:'s',src:MS+'ahmad-ajmi/r1/',read:5},
+{f:'badr-turki',name:'Badr Al-Turki',h:0,t:'s',src:MS+'badr-turki/r1/',note:'Exact āyah timings aren\u2019t published for Sheikh Badr Al-Turki, so the whole surah plays with a timeline but āyahs aren\u2019t highlighted.'},
+{f:'minshawi',name:'Muhammad Siddiq Al-Minshawi · Hafs',h:0,t:'s',src:MS+'muhammad-minshawi/r1/',read:112},
+{f:'ibn-achoura',name:'Abdul Muttalib Ibn Achoura · Asbahani',h:0,t:'s',src:'https://podcasts.qurancentral.com/abdul-muttalib-ibn-achoura-asbahani/abdul-muttalib-ibn-achoura-',map:ACHM,local:ACHL,note:'Recited in the Asbahani narration (Warsh \u2192 al-Asbahani), so some words differ from the Hafs text shown, and āyahs aren\u2019t highlighted. He has only recorded part of the Quran in this narration: 39 surahs stream online, and 67 surahs are in your downloaded Harfora folder on your Mac (it also has the ones published on midad.com).'},
+{f:'Alafasy_128kbps',name:'Mishary Alafasy',h:0,ea:1,ms:{src:MS+'mishary-alafasy/r1/',read:123}},
+{f:'Nasser_Alqatami_128kbps',name:'Nasser Al-Qatami',h:0,ea:1,ms:{src:MS+'nasser-qatami/r1/',read:86}},
+{f:'Ghamadi_40kbps',name:'Saad Al-Ghamdi',h:0,ea:1,ms:{src:MS+'saad-ghamdi/r1/',read:30}}];
+const IS_FILE=location.protocol==='file:';
+RECITERS.forEach(r=>{if(r.ms&&!IS_FILE){r.src=r.ms.src;r.read=r.ms.read}});
+const isS=r=>r.t==='s'||(!!r.ms&&!IS_FILE);
 const rcNow=()=>RECITERS.find(r=>r.f===S.set.reciter)||RECITERS[0];
-const rcHas=(r,n)=>r.t!=='s'||(r.map?!!r.map[n]:!(r.miss||[]).includes(n));
-const surahFile=(r,n,online)=>online?(r.map?r.src+r.map[n]+'.mp3':r.src+p3(n)+'.mp3'):`audio/${r.f}/${p3(n)}.mp3`;
+const rcHas=(r,n)=>!isS(r)||(r.map?(!!r.map[n]||(IS_FILE&&!!(r.local||{})[n])):!(r.miss||[]).includes(n));
+const surahFile=(r,n,online)=>online&&!(r.map&&!r.map[n])?(r.map?r.src+r.map[n]+'.mp3':r.src+p3(n)+'.mp3'):`audio/${r.f}/${p3(n)}.mp3`;
 const p3=n=>String(n).padStart(3,'0');
 const audioUrl=(f,s,a)=>`https://everyayah.com/data/${f}/${p3(s)}${p3(a)}.mp3`;
 
@@ -1189,10 +1214,11 @@ plus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2
 up:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg>',down:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>',
 loop:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/></svg>'};
 const ib=(act,ico,label,extra='')=>`<button class="ib" data-act="${act}" aria-label="${label}" title="${label}" ${extra}>${ico}</button>`;
-function vQTabs(){const v=S.qview||'surahs';return `<div class="seg qtabs" role="tablist">${[['surahs','Surahs'],['juz','Juz'],['bm','Bookmarks'],['pl','Playlists']].map(([k,l])=>`<button role="tab" data-act="qview" data-v="${k}" aria-pressed="${v===k}">${l}${k==='bm'&&(S.bm||[]).length?` ${S.bm.length}`:''}${k==='pl'&&(S.pls||[]).length?` ${S.pls.length}`:''}</button>`).join('')}</div>`}
+function vQTabs(){const v=S.qview||'surahs';return `<div class="seg qtabs" role="tablist">${[['surahs','Surahs'],['juz','Juz'],['bm','Bookmarks'],['pl','Playlists'],['dua','Duas'],['ruqya','Ruqyah']].map(([k,l])=>`<button role="tab" data-act="qview" data-v="${k}" aria-pressed="${v===k}">${l}${k==='bm'&&(S.bm||[]).length?` ${S.bm.length}`:''}${k==='pl'&&(S.pls||[]).length?` ${S.pls.length}`:''}</button>`).join('')}</div>`}
 function resumeCard(){const l=S.lastq;if(!l||!META[l.n-1])return '';return `<div class="prow" style="border-color:var(--g2)"><button class="pmain" data-act="resume"><b>Continue listening</b><small>${esc(sName(l.n))} · āyah ${l.a} · ${esc(rcName(l.rc))}</small></button>${ib('resume',I2.play,'Continue listening')}</div>`}
 function vSurahList(){const v=S.qview||'surahs';let h=`<div class="card"><h2>The Holy Quran</h2><p class="muted small">All 114 surahs, word by word, with tajwīd colours, transliteration, translation and the Haramain reciters. Bookmark any āyah, start from any āyah, and build your own playlists.</p>${resumeCard()}${vQTabs()}`;
  if(v==='surahs')return h+`<input id="qsearch" class="search" type="search" placeholder="Search by name, meaning or number" value="${esc(S.qq||'')}" aria-label="Search surahs" style="margin-top:12px"></div><div id="slist" class="slist">${surahRows(S.qq)}</div>`;
+ if(v==='dua')return h+`</div>`+vDuas();if(v==='ruqya')return h+`</div>`+vRuqya();
  if(v==='juz')return h+`</div>`+JUZ.map((x,i)=>{const j=i+1,r=juzRange(j);return `<div class="prow"><button class="pmain" data-act="jopen" data-j="${j}"><b>Juz ${j}</b><small>${esc(sName(r.n))} ${r.a} → ${esc(sName(r.n2))} ${r.a2}</small></button>${ib('jplay',I2.play,'Play juz '+j,`data-j="${j}"`)}${ib('padd',I2.plus,'Add juz '+j+' to a playlist',`data-n="${r.n}" data-a="${r.a}" data-n2="${r.n2}" data-a2="${r.a2}"`)}</div>`}).join('');
  if(v==='bm'){const bm=(S.bm||[]).slice().sort((a,b)=>b.t-a.t);return h+`</div>`+(bm.length?bm.map(b=>`<div class="prow"><button class="pmain" data-act="bmopen" data-n="${b.n}" data-a="${b.a}"><b>${esc(sName(b.n))} ${b.n}:${b.a}</b><small>${new Date(b.t).toLocaleDateString()}</small></button>${ib('bmplay',I2.play,'Play from this āyah',`data-n="${b.n}" data-a="${b.a}"`)}${ib('bmdel',I2.x,'Remove bookmark',`data-n="${b.n}" data-a="${b.a}"`)}</div>`).join(''):`<div class="card"><p class="muted">No bookmarks yet. Open a surah and tap the bookmark button under any āyah.</p></div>`)}
  const pls=S.pls||[];const op=pls.find(p=>p.id===S.plOpen);
@@ -1215,87 +1241,152 @@ function pickAdd(id){if(!PICK)return;const it=Object.assign({},PICK,{rc:S.set.re
  S.pls=S.pls||[];let p=S.pls.find(x=>x.id===id);if(!p){const nm=($('#pknew')||{}).value||'';p={id:'p'+Date.now(),name:nm.trim()||`Playlist ${S.pls.length+1}`,items:[]};S.pls.push(p)}
  p.items.push(it);save();pickClose();toast('Added to playlist',`${rangeText(it)} → ${p.name}`,IC.check);if(S.tab==='quran'&&S.qlist)render()}
 
+/* ---------------- duas (Hisn al-Muslim) and ruqyah ---------------- */
+const HISN='https://www.hisnmuslim.com/api/en/';
+const DUA={idx:null,ch:{},err:''};window.DUA_LOAD=(k,d)=>{if(k==='index')DUA.idx=d;else DUA.ch[k]=d};
+const https=u=>String(u||'').replace(/^http:\/\//,'https://');
+function jsonLoad(url,local,key,done){const ok=()=>done();const online=()=>fetch(url).then(r=>r.text()).then(t=>{const j=JSON.parse(t.replace(/^﻿/,''));DUA_LOAD(key,j);ok()}).catch(()=>{DUA.err='Duas need the internet the first time (or the downloaded Harfora folder).';ok()});
+ if(!IS_FILE)return online();const sc=document.createElement('script');sc.src=local;sc.onload=()=>{(key==='index'?DUA.idx:DUA.ch[key])?ok():online()};sc.onerror=online;document.head.append(sc)}
+function duaIdx(){const d=DUA.idx;if(!d)return null;return (d.English||d[Object.keys(d)[0]]||[]).map(x=>({id:+x.ID,t:x.TITLE,a:https(x.AUDIO_URL)}))}
+function duaItems(id){const d=DUA.ch[id];if(!d)return null;const k=Object.keys(d)[0];return {title:k,items:(d[k]||[]).map(x=>({id:+x.ID,ar:x.ARABIC_TEXT||'',en:x.TRANSLATED_TEXT||'',note:x.LANGUAGE_ARABIC_TRANSLATED_TEXT||'',rep:+x.REPEAT||1,a:https(x.AUDIO)}))}}
+const DUA_TOP=[27,28,1,25,10,11,34,35,129,26,96,69,70,49,63,43,82];
+function vDuas(){if(!DUA.idx){jsonLoad(HISN+'husn_en.json','data/duas/index.js','index',()=>{if(S.tab==='quran'&&S.qview==='dua')render()});return `<div class="card"><p class="muted">${DUA.err?esc(DUA.err):'Loading the duas…'}</p></div>`}
+ const list=duaIdx();if(S.duaOpen){const id=S.duaOpen;const c=duaItems(id);if(!c){jsonLoad(HISN+id+'.json',`data/duas/${id}.js`,id,()=>{if(S.tab==='quran'&&S.duaOpen===id)render()});return `<div class="card"><button class="btn ghost" data-act="duaback" style="min-height:44px">‹ All duas</button><p class="muted">${DUA.err?esc(DUA.err):'Loading…'}</p></div>`}
+  return `<div class="card"><div class="qnav" style="margin:0"><button class="btn ghost" data-act="duaback" style="min-height:44px;font-size:15px">‹ All duas</button></div><h2 style="margin-top:12px">${esc(c.title)}</h2><p class="muted small">${c.items.length} dua${c.items.length===1?'':'s'} · Hisn al-Muslim (Fortress of the Muslim)</p><div class="confirm"><button class="btn gold" data-act="duaall" data-id="${id}">${I2.play.replace('<svg','<svg width="20" height="20"')} Play all</button></div></div>`+
+  c.items.map((d,i)=>`<div class="ayah dua" id="du-${d.id}"><div class="qr dar" lang="ar" dir="rtl">${esc(d.ar)}</div>${d.note&&d.note!==d.en?`<p class="atr">${esc(d.note)}</p>`:''}<p class="atl">${esc(d.en)}</p><div class="aact">${d.rep>1?`<span class="rep">Say ${d.rep}×</span>`:''}<button class="btn ghost" data-act="duaplay" data-id="${id}" data-i="${i}">${I2.play.replace('<svg','<svg width="18" height="18"')} Listen</button></div></div>`).join('')}
+ const q=(S.dq||'').trim().toLowerCase();const top=DUA_TOP.map(id=>list.find(x=>x.id===id)).filter(Boolean);
+ const row=x=>`<div class="prow"><button class="pmain" data-act="duaopen" data-id="${x.id}"><b>${esc(x.t)}</b></button>${ib('duachap',I2.play,'Play '+esc(x.t),`data-id="${x.id}"`)}</div>`;
+ return `<div class="card"><h2>Duas</h2><p class="muted small">All ${list.length} chapters of Hisn al-Muslim, with Arabic, English and audio for every dua.</p><input id="dsearch" class="search" type="search" placeholder="Search duas (morning, sleep, travel, rain…)" value="${esc(S.dq||'')}" aria-label="Search duas"></div><div id="dlist">${duaRows(list,q,top,row)}</div>`}
+function duaRows(list,q,top,row){if(q)return list.filter(x=>x.t.toLowerCase().includes(q)).map(row).join('')||'<p class="muted" style="text-align:center">No dua found.</p>';return `<h3 class="sect">Most used</h3>`+top.map(row).join('')+`<h3 class="sect">All chapters</h3>`+list.map(row).join('')}
+async function duaPlayChapter(id,start){if(!DUA.ch[id])await new Promise(r=>jsonLoad(HISN+id+'.json',`data/duas/${id}.js`,id,r));const c=duaItems(id);if(!c||!c.items.length)return toast('Duas','This chapter isn’t available offline yet.',IC.spk);
+ trkPlay(c.items.map((d,i)=>({title:c.title,sub:`Dua ${i+1} of ${c.items.length}`+(d.rep>1?` · say ${d.rep}×`:''),src:d.a,local:`data/duas/audio/${d.id}.mp3`,id:'du-'+d.id})),start||0,'dua')}
+/* ruqyah: the verses from the Quran (read along with any reciter) and complete recordings */
+const RUQ=[[1,1,7],[2,1,5],[2,102,102],[2,163,164],[2,255,257],[2,284,286],[3,18,19],[7,54,56],[7,117,122],[10,81,82],[20,69,69],[23,115,118],[37,1,10],[46,29,32],[55,33,36],[59,21,24],[72,1,9],[112,1,4],[113,1,5],[114,1,6]].map(([n,a,a2])=>({n,a,n2:n,a2}));
+const AO='https://archive.org/download/';
+const RQPARTS=[['seher','Ruqyah against magic (siḥr)'],['mass','Ruqyah against possession (mass)'],['hasd','Ruqyah against the evil eye and envy (ḥasad)'],['3thab','Verses of punishment (ʿadhāb)']];
+const RQREC=[['Maher Al-Muaiqly','Maher-Al-Meaqli-Roqia2','maher'],['Mishary Alafasy','e3fasi-Rokia','e3fasi'],['Yasser Ad-Dossari','dosari-Roqia','dosari'],['Nasser Al-Qatami','alqtami-Roqiaa','alqtami'],['Muhammad Siddiq Al-Minshawi','minshawi-Roqia','minshawi']];
+function rqTracks(k){const [nm,id,p]=RQREC[k];return RQPARTS.map(([f,t],j)=>{const file=`${p}-${f==='3thab'&&p==='minshawi'?'3htab':f}.mp3`;return{title:t,sub:nm+' · 128 kbps',src:AO+id+'/'+file,local:`audio/ruqyah/${id}-${file}`,id:`rq-${k}-${j}`}})}
+const RQFULL=[{title:'Complete ruqyah (59 min)',sub:'Mishary Alafasy · 128 kbps',src:AO+'RuqyahAs-shariahBySheikhMisharyRashidAl-afasy/QuranI-podDownloding.mp3',local:'audio/ruqyah/alafasy-full.mp3',id:'rq-f-0'}];
+function vRuqya(){const rc=rcNow();let h=`<div class="card"><h2>Ruqyah</h2><p class="muted small">The ruqyah verses of the Quran with the text in front of you, and complete high-quality ruqyah recordings by the imams.</p>
+ <h3 class="sect" style="margin-top:6px">Ruqyah verses · read and listen</h3><p class="muted small">Recited by your chosen reciter (${esc(rc.name)}). Change the reciter inside any surah.</p><div class="confirm"><button class="btn gold" data-act="rqv" data-i="0">${I2.play.replace('<svg','<svg width="20" height="20"')} Play all ${RUQ.length}</button><button class="btn ghost" data-act="rqsave">${I2.plus.replace('<svg','<svg width="20" height="20"')} Save as playlist</button></div></div>`;
+ h+=RUQ.map((it,i)=>`<div class="prow ${PL.qid==='ruqyah'&&PL.qi===i&&PL.playing?'on':''}"><button class="pmain" data-act="rqopen" data-i="${i}"><b>${i+1}. ${esc(rangeText(it))}</b><small>${it.n}:${it.a}${it.a2>it.a?'–'+it.a2:''}</small></button>${ib('rqv',I2.play,'Play from here',`data-i="${i}"`)}</div>`).join('');
+ h+=`<div class="card"><h3 class="sect" style="margin-top:0">Complete ruqyah recordings</h3><p class="muted small">From the “Kalam Allah” series, 128 kbps. Each has four parts.</p></div>`;
+ RQREC.forEach((r,k)=>{const tr=rqTracks(k);h+=`<div class="card" style="padding-bottom:8px"><div class="qnav" style="margin:0"><b>${esc(r[0])}</b><button class="btn ghost" data-act="rqrec" data-k="${k}" data-i="0" style="min-height:44px">${I2.play.replace('<svg','<svg width="18" height="18"')} All 4</button></div>${tr.map((t,j)=>`<div class="prow trk" id="${t.id}"><button class="pmain" data-act="rqrec" data-k="${k}" data-i="${j}"><b>${esc(t.title)}</b></button>${ib('rqrec',I2.play,'Play '+esc(t.title),`data-k="${k}" data-i="${j}"`)}</div>`).join('')}</div>`});
+ h+=`<div class="card" style="padding-bottom:8px">${RQFULL.map(t=>`<div class="prow trk" id="${t.id}"><button class="pmain" data-act="rqfull"><b>${esc(t.title)}</b><small>${esc(t.sub)}</small></button>${ib('rqfull',I2.play,'Play')}</div>`).join('')}</div>`;
+ return h}
+
 /* ---------------- audio player ---------------- */
-/* Plays āyah by āyah (everyayah) or whole-surah files with āyah timings (mp3quran), keeps going into the next surah,
-   plays ranges and playlists, and scrolls the text along with the reciter. */
+/* One player for everything: āyah-by-āyah files (everyayah), whole-surah files with exact āyah timings (mp3quran),
+   and plain tracks (duas, ruqyah). It keeps going into the next surah, plays ranges and playlists, shows a timeline,
+   and scrolls the text in step with the reciter. */
 const AU=new Audio();AU.preload='auto';
-const PL={playing:false,n:0,i:0,left:0,mode:'surah',err:'',file:'',tm:null,end:null,q:null,qid:'',qi:0,rleft:1,item:null,userScroll:0};
+const PL={playing:false,n:0,i:0,left:0,mode:'surah',err:'',file:'',tm:null,end:null,q:null,qid:'',qi:0,rleft:1,item:null,userScroll:0,trk:null,hold:false,seeking:false};
 const TIM={};window.TIMING_LOAD=(read,n,t)=>{TIM[read+':'+n]=t};
 function plSurah(){return surahNow(PL.n)||SURAHS[0]}
 function plSrc(i,online){const s=plSurah();const sn=i<0?1:s.n,an=i<0?1:i+1;return online?audioUrl(S.set.reciter,sn,an):`audio/${S.set.reciter}/${p3(sn)}${p3(an)}.mp3`}
 function plMsg(t){PL.err=t||'';const m=$('#qmsg');if(m)m.textContent=PL.err;if(t&&S.tab!=='quran')toast('Recitation',t,IC.spk)}
 function loadTiming(r,n){const k=r.read+':'+n;if(!r.read)return Promise.resolve(null);if(TIM[k])return Promise.resolve(TIM[k]);
  return new Promise(res=>{const online=()=>fetch(`https://www.mp3quran.net/api/v3/ayat_timing?surah=${n}&read=${r.read}`).then(x=>x.ok?x.json():null).then(j=>{if(Array.isArray(j)&&j.length){TIM[k]=j.map(a=>[a.ayah,a.start_time/1000,a.end_time/1000]);res(TIM[k])}else res(null)}).catch(()=>res(null));
-  if(location.protocol!=='file:')return online();const sc=document.createElement('script');sc.src=`audio/${r.f}/${p3(n)}.t.js`;sc.onload=()=>TIM[k]?res(TIM[k]):online();sc.onerror=online;document.head.append(sc)})}
+  if(!IS_FILE)return online();const sc=document.createElement('script');sc.src=`audio/${r.f}/${p3(n)}.t.js`;sc.onload=()=>TIM[k]?res(TIM[k]):online();sc.onerror=online;document.head.append(sc)})}
 function tmAyah(t){const tm=PL.tm;if(!tm)return -2;let k=-1;for(let j=0;j<tm.length;j++){if(t>=tm[j][1])k=tm[j][0]-1;else break}return k}
-function plGo(){const p=AU.play();if(p&&p.catch)p.catch(e=>{if(e&&e.name==='NotAllowedError'){PL.playing=false;plUI();return}if(!PL.local)plFail()})}
-function plPlay(i,auto){const r=rcNow();PL.i=i;PL.left=S.set.rep;plMsg('');PL.playing=true;PL.local=location.protocol==='file:';
- if(r.t==='s'){const n=plSurah().n;if(!rcHas(r,n)){PL.playing=false;plMsg(`${r.name} has no recording of Sūrat ${sName(n)}. Pick another reciter for it.`);plUI();if(auto)plAfterSurah();return}
-  const want=n+'|'+r.f;const ti=i;PL.hold=true;const seek=()=>{if(want!==PL.file||PL.i!==ti||!PL.tm||AU.readyState<1)return;if(ti>=0){const a=PL.tm.find(x=>x[0]===ti+1);if(a&&Math.abs(AU.currentTime-a[1])>0.3)try{AU.currentTime=a[1]}catch(e){}}else if(AU.currentTime>0.5)try{AU.currentTime=0}catch(e){}PL.hold=false};
+function plGo(){const p=AU.play();if(p&&p.catch)p.catch(e=>{if(e&&e.name==='NotAllowedError'){PL.playing=false;plUI();return}if(e&&e.name==='AbortError')return;if(!PL.local)plFail()})}
+function plPlay(i,auto){const r=rcNow();PL.trk=null;PL.i=i;PL.left=S.set.rep;plMsg('');PL.playing=true;PL.local=IS_FILE;
+ if(isS(r)){const n=plSurah().n;if(!rcHas(r,n)){PL.playing=false;plMsg(`${r.name} has no recording of Sūrat ${sName(n)}. Pick another reciter for it.`);plUI();if(auto)plAfterSurah();return}
+  const want=n+'|'+r.f;const ti=i;PL.hold=true;const seek=()=>{if(want!==PL.file||PL.i!==ti||AU.readyState<1)return;if(!r.read){PL.hold=false;return}if(!PL.tm)return;if(ti>=0){const a=PL.tm.find(x=>x[0]===ti+1);if(a&&Math.abs(AU.currentTime-a[1])>0.3)try{AU.currentTime=a[1]}catch(e){}}else if(AU.currentTime>0.5)try{AU.currentTime=0}catch(e){}PL.hold=false};
   loadTiming(r,n).then(tm=>{if(PL.file!==want)return;PL.tm=tm;seek();plUI()});
   if(PL.file!==want){PL.file=want;PL.tm=TIM[r.read+':'+n]||null;AU.src=surahFile(r,n,!PL.local);AU.addEventListener('loadedmetadata',seek,{once:true})}else seek();
   AU.playbackRate=S.set.speed;plGo();plUI(true);plMeta();plTick();return}
- PL.file='';PL.tm=null;AU.src=plSrc(i,!PL.local);AU.playbackRate=S.set.speed;plGo();plUI(true);plMeta();plPrefetch()}
-function plPrefetch(){if(PL.local||rcNow().t==='s')return;const s=plSurah();const nx=[];for(let k=PL.i+1;k<=PL.i+3&&k<s.ayat.length;k++)nx.push(audioUrl(S.set.reciter,s.n,k+1));
+ PL.file='';PL.tm=null;PL.hold=false;AU.src=plSrc(i,!PL.local);AU.playbackRate=S.set.speed;plGo();plUI(true);plMeta();plPrefetch();tlBuild(plSurah().n)}
+function plPrefetch(){if(PL.local||isS(rcNow()))return;const s=plSurah();const nx=[];for(let k=PL.i+1;k<=PL.i+3&&k<s.ayat.length;k++)nx.push(audioUrl(S.set.reciter,s.n,k+1));
  if(PL.i+3>=s.ayat.length&&s.n<114){nx.push(audioUrl(S.set.reciter,s.n+1,1));loadSurah(s.n+1).catch(()=>{})}
  nx.forEach(u=>{if(!PF.has(u)){PF.add(u);fetch(u,{mode:'cors'}).then(r=>r.blob()).catch(()=>PF.delete(u))}})}
 const PF=new Set();
+/* timeline for āyah-by-āyah reciters: the files are constant-bitrate, so their sizes give exact durations */
+const ATL={};
+function tlBuild(n){if(IS_FILE)return;const r=rcNow();if(isS(r))return;const k=r.f+':'+n;if(ATL[k])return;const kb=+((/(\d+)kbps/i.exec(r.f)||[])[1]||128);const N=META[n-1].ay;const d=new Array(N).fill(0);ATL[k]={ready:false,cum:null};let left=N,i=0;
+ const one=async()=>{while(i<N){const a=i++;try{const x=await fetch(audioUrl(r.f,n,a+1),{method:'HEAD'});const b=+x.headers.get('content-length')||0;d[a]=b*8/(kb*1000)}catch(e){}left--}};
+ Promise.all(Array.from({length:8},one)).then(()=>{if(d.some(x=>!x)){delete ATL[k];return}const cum=[0];d.forEach(x=>cum.push(cum[cum.length-1]+x));ATL[k]={ready:true,cum};plProg()})}
+function plTime(){if(PL.trk||PL.file)return{cur:AU.currentTime||0,dur:isFinite(AU.duration)?AU.duration:0,by:'t'};
+ const r=rcNow();const t=ATL[r.f+':'+PL.n];if(t&&t.ready){const i=Math.max(PL.i,0);return{cur:t.cum[i]+(PL.i<0?0:(AU.currentTime||0)),dur:t.cum[t.cum.length-1],by:'a',cum:t.cum}}
+ const s=plSurah();return{cur:Math.max(PL.i,0),dur:s.ayat.length-1,by:'i'}}
+function plSeek(v){if(!PL.n&&!PL.trk)return;const tt=plTime();if(tt.by==='t'){try{AU.currentTime=v}catch(e){}PL.hold=false;if(PL.file&&PL.tm){const k=tmAyah(v);if(k>=-1){PL.i=k;PL.left=S.set.rep;plUI(true)}}if(!PL.playing){PL.playing=true;plGo();plTick();plUI()}return}
+ if(tt.by==='a'){let k=0;while(k<tt.cum.length-2&&tt.cum[k+1]<=v)k++;const off=v-tt.cum[k];PL.mode=PL.mode==='one'?'surah':PL.mode;plPlay(k);AU.addEventListener('loadedmetadata',()=>{try{AU.currentTime=off}catch(e){}},{once:true});return}
+ PL.mode=PL.mode==='one'?'surah':PL.mode;plPlay(Math.round(v))}
+const fmt=x=>{x=Math.max(0,Math.floor(x||0));const h=Math.floor(x/3600),m=Math.floor(x%3600/60),s=x%60;return (h?h+':'+String(m).padStart(2,'0'):m)+':'+String(s).padStart(2,'0')};
+function plProg(){const sl=$('#mseek');if(!sl||PL.seeking)return;if(!PL.n&&!PL.trk){sl.disabled=true;return}const tt=plTime();sl.disabled=!tt.dur;sl.max=tt.dur||1;sl.step=tt.by==='i'?1:0.1;sl.value=tt.cur;
+ const c=$('#mcur'),d=$('#mdur');if(tt.by==='i'){c.textContent='āyah '+(Math.max(PL.i,0)+1);d.textContent=String(tt.dur+1)}else{c.textContent=fmt(tt.cur);d.textContent=tt.dur?fmt(tt.dur):'--:--'}
+ sl.style.setProperty('--p',(tt.dur?tt.cur/tt.dur*100:0)+'%')}
 function plFail(){PL.playing=false;plMsg('This recitation isn’t downloaded yet and there’s no internet. Connect to the internet, or run “Set up offline” in the Harfora folder once while online.');plUI()}
-AU.addEventListener('error',()=>{if(!PL.playing)return;const r=rcNow();if(PL.local){PL.local=false;if(r.t==='s'){AU.src=surahFile(r,plSurah().n,true);const i=PL.i;AU.addEventListener('loadedmetadata',()=>{if(i>=0&&PL.tm){const a=PL.tm.find(x=>x[0]===i+1);if(a)try{AU.currentTime=a[1]}catch(e){}}},{once:true})}else AU.src=plSrc(PL.i,true);AU.playbackRate=S.set.speed;plGo();return}plFail()});
-AU.addEventListener('playing',()=>{if(PL.playing&&!PL.file)plUI(true)});
-/* has the current range/playlist item reached its last āyah? */
+AU.addEventListener('error',()=>{if(!PL.playing)return;if(PL.trk){const it=PL.trk.list[PL.trk.idx];if(PL.local&&it.src){PL.local=false;AU.src=it.src;plGo();return}return plFail()}
+ const r=rcNow();if(PL.local){PL.local=false;if(isS(r)){AU.src=surahFile(r,plSurah().n,true);const i=PL.i;AU.addEventListener('loadedmetadata',()=>{if(i>=0&&PL.tm){const a=PL.tm.find(x=>x[0]===i+1);if(a)try{AU.currentTime=a[1]}catch(e){}}PL.hold=false},{once:true})}else AU.src=plSrc(PL.i,true);AU.playbackRate=S.set.speed;plGo();return}plFail()});
+AU.addEventListener('playing',()=>{if(PL.playing&&!PL.file)plUI(false)});
+AU.addEventListener('loadedmetadata',plProg);
 const atEnd=i=>PL.end&&PL.n===PL.end.n&&i>=PL.end.a-1;
-/* whole-surah files: highlight, repeat, stop after one āyah or at the end of a range */
-function tmCheck(look){if(!PL.playing||!PL.file||!PL.tm||PL.hold)return;const t=AU.currentTime;const cur=PL.i>=0?PL.tm.find(x=>x[0]===PL.i+1):null;
+/* whole-surah files: highlight exactly when the reciter starts the next āyah (no look-ahead), repeat, stop after one āyah or at the end of a range */
+function tmCheck(){if(!PL.playing||!PL.file||!PL.tm||PL.hold)return;const t=AU.currentTime;const cur=PL.i>=0?PL.tm.find(x=>x[0]===PL.i+1):null;
  if(cur&&t>=cur[2]-0.04){if(PL.left>1){PL.left--;try{AU.currentTime=cur[1]}catch(e){}return}if(PL.mode==='one'){AU.pause();PL.playing=false;plUI();return}if(atEnd(PL.i)){plItemDone();return}}
- if(PL.mode==='one')return;const k=tmAyah(t+(look||0));if(k!==PL.i&&k>=-1&&(k>PL.i||t<(cur?cur[1]:0))){if(PL.end&&PL.n===PL.end.n&&k>PL.end.a-1)return;PL.i=k;PL.left=S.set.rep;plUI(true)}}
-AU.addEventListener('timeupdate',()=>tmCheck(0));
-/* while visible, check many times a second (with a small look-ahead) so the highlight and scrolling keep up with the reciter */
-let TICK=0;function plTick(){if(TICK)return;const f=()=>{TICK=0;if(!PL.playing||!PL.file)return;tmCheck(0.25);TICK=requestAnimationFrame(f)};TICK=requestAnimationFrame(f)}
+ if(PL.mode==='one')return;const k=tmAyah(t);if(k!==PL.i&&k>=-1&&(k>PL.i||t<(cur?cur[1]:0))){if(PL.end&&PL.n===PL.end.n&&k>PL.end.a-1)return;PL.i=k;PL.left=S.set.rep;plUI(true)}}
+let LASTPROG=0;AU.addEventListener('timeupdate',()=>{tmCheck();if(Date.now()-LASTPROG>240){LASTPROG=Date.now();plProg()}});
+/* while the page is visible: check timings, move the page and the timeline every frame */
+let TICK=0;function plTick(){if(TICK)return;const f=()=>{TICK=0;if(!PL.playing)return;tmCheck();followTick();if(Date.now()-LASTPROG>200){LASTPROG=Date.now();plProg()}TICK=requestAnimationFrame(f)};TICK=requestAnimationFrame(f)}
 AU.addEventListener('play',plTick);
-AU.addEventListener('ended',()=>{if(!PL.playing)return;if(PL.file){if(PL.mode==='surah')plAfterSurah();else{PL.playing=false;plUI()}return}
+AU.addEventListener('ended',()=>{if(!PL.playing)return;
+ if(PL.trk){const t=PL.trk;if(t.idx+1<t.list.length)return trkPlay(t.list,t.idx+1,t.kind);PL.playing=false;plUI();return}
+ if(PL.file){if(PL.mode==='surah')plAfterSurah();else{PL.playing=false;plUI()}return}
  if(PL.left>1){PL.left--;AU.currentTime=0;plGo();return}
  if(PL.mode!=='surah'){PL.playing=false;plUI();return}
  if(atEnd(PL.i)){plItemDone();return}
  const s=plSurah();if(PL.i<s.ayat.length-1)plPlay(PL.i+1);else plAfterSurah()});
-/* end of a surah: carry on into the next one (range, playlist or "play on" setting) */
 function plAfterSurah(){if(PL.end){if(PL.n>=PL.end.n){plItemDone();return}return plNext()}if(S.set.cont!==false)return plNext();PL.playing=false;plUI()}
 function plNext(){const n=PL.n+1;if(n>114){PL.playing=false;PL.file='';plUI();return}PL.playing=true;
  loadSurah(n).catch(e=>{if(builtin(n))return builtin(n);throw e}).then(()=>{if(!PL.playing)return;plGoSurah(n,-1,true)}).catch(()=>{PL.playing=false;plMsg('The next surah isn’t downloaded yet and there’s no internet.');plUI()})}
-/* switch the player (and the page, if you're following along) to surah n */
 function plGoSurah(n,i,auto){const follow=S.tab==='quran'&&!S.qlist&&S.surah===PL.n;PL.n=n;if((follow||(S.tab==='quran'&&!S.qlist&&PL.item))&&S.surah!==n){S.surah=n;save();RS=null;render();if(i<0)scrollTo(0,0)}
- const r=rcNow();if(i<0&&r.t!=='s'&&(n===1||n===9))i=0;plPlay(i,auto)}
-/* start an item: {n,a,n2,a2,rc} — a range, a juz, a whole surah, or "from this āyah on" (no n2) */
+ const r=rcNow();if(i<0&&!isS(r)&&(n===1||n===9))i=0;plPlay(i,auto)}
 function plStart(it,q,qid,qi,rl){if(it.rc&&RECITERS.some(r=>r.f===it.rc)&&S.set.reciter!==it.rc){S.set.reciter=it.rc;save();PL.file=''}
- PL.item=it;PL.end=it.n2?{n:it.n2,a:it.a2}:null;PL.q=q||null;PL.qid=qid||'';PL.qi=qi||0;PL.rleft=rl!=null?rl:(q?1:(S.set.rrep==null?1:S.set.rrep));PL.mode='surah';PL.playing=true;
- loadSurah(it.n).catch(e=>{if(builtin(it.n))return builtin(it.n);throw e}).then(()=>{if(!PL.playing)return;const r=rcNow();plGoSurah(it.n,it.a<=1&&r.t!=='s'&&it.n!==1&&it.n!==9?-1:it.a-1)}).catch(()=>{PL.playing=false;plMsg('This surah isn’t downloaded yet and there’s no internet.');plUI()})}
+ PL.trk=null;PL.item=it;PL.end=it.n2?{n:it.n2,a:it.a2}:null;PL.q=q||null;PL.qid=qid||'';PL.qi=qi||0;PL.rleft=rl!=null?rl:(q?1:(S.set.rrep==null?1:S.set.rrep));PL.mode='surah';PL.playing=true;
+ loadSurah(it.n).catch(e=>{if(builtin(it.n))return builtin(it.n);throw e}).then(()=>{if(!PL.playing)return;const r=rcNow();plGoSurah(it.n,it.a<=1&&!isS(r)&&it.n!==1&&it.n!==9?-1:it.a-1)}).catch(()=>{PL.playing=false;plMsg('This surah isn’t downloaded yet and there’s no internet.');plUI()})}
 function plItemDone(){const it=PL.item;if(it&&!PL.q&&(PL.rleft===0||PL.rleft>1)){return plStart(it,null,'',0,PL.rleft>1?PL.rleft-1:0)}
- if(PL.q){let i=PL.qi+1;const p=(S.pls||[]).find(x=>x.id===PL.qid);if(i>=PL.q.length&&p&&p.loop)i=0;if(i<PL.q.length)return plStart(PL.q[i],PL.q,PL.qid,i)}
+ if(PL.q){let i=PL.qi+1;const p=(S.pls||[]).find(x=>x.id===PL.qid)||PL.qobj;if(i>=PL.q.length&&p&&p.loop)i=0;if(i<PL.q.length)return plStart(PL.q[i],PL.q,PL.qid,i)}
  PL.playing=false;try{AU.pause()}catch(e){}PL.end=null;PL.item=null;PL.q=null;plUI();toast('Finished','The recitation you chose has ended.',IC.check)}
+/* plain tracks: duas and ruqyah recordings. list items: {title,sub,src,local?,id?} */
+function trkPlay(list,idx,kind){PL.n=0;PL.item=null;PL.q=null;PL.end=null;PL.file='';PL.tm=null;PL.hold=false;PL.trk={list,idx,kind};PL.playing=true;const it=list[idx];PL.local=IS_FILE&&!!it.local;
+ AU.src=PL.local?it.local:it.src;AU.playbackRate=1;plGo();plUI(true);plMeta();plTick()}
 function plStop(){PL.playing=false;try{AU.pause()}catch(e){}plUI()}
-function plResume(){if(!PL.n)return;PL.playing=true;if(AU.src&&AU.readyState>0&&!AU.ended){plGo();plTick();plUI()}else plPlay(Math.max(PL.i,-1))}
-function plStep(d){if(!PL.n)return;const s=plSurah();let i=PL.i+d;if(i<-1)i=-1;if(i>=s.ayat.length){PL.end=null;return plNext()}PL.mode=PL.mode==='one'?'one':'surah';plPlay(i)}
-function plClose(){plStop();PL.n=0;PL.item=null;PL.q=null;PL.end=null;plUI()}
-/* lock-screen / headphone controls */
-function plMeta(){if(!('mediaSession' in navigator)||!PL.n)return;try{navigator.mediaSession.metadata=new MediaMetadata({title:`Sūrat ${sName(PL.n)}`+(PL.i>=0?` · ${PL.i+1}`:''),artist:rcNow().name,album:'Harfora · The Holy Quran',artwork:[{src:'icon-512.png',sizes:'512x512',type:'image/png'}]});
+function plResume(){if(PL.trk){PL.playing=true;if(AU.src&&!AU.ended){plGo();plTick();plUI()}else trkPlay(PL.trk.list,PL.trk.idx,PL.trk.kind);return}
+ if(!PL.n)return;PL.playing=true;if(AU.src&&AU.readyState>0&&!AU.ended){plGo();plTick();plUI()}else plPlay(Math.max(PL.i,-1))}
+function plStep(d){if(PL.trk){const t=PL.trk;const i=t.idx+d;if(i>=0&&i<t.list.length)trkPlay(t.list,i,t.kind);return}
+ if(!PL.n)return;const s=plSurah();let i=PL.i+d;if(i<-1)i=-1;if(i>=s.ayat.length){PL.end=null;return plNext()}PL.mode=PL.mode==='one'?'one':'surah';plPlay(i)}
+function plClose(){plStop();PL.n=0;PL.trk=null;PL.item=null;PL.q=null;PL.end=null;plUI()}
+function plMeta(){if(!('mediaSession' in navigator)||(!PL.n&&!PL.trk))return;try{const t=PL.trk?PL.trk.list[PL.trk.idx]:null;
+ navigator.mediaSession.metadata=new MediaMetadata({title:t?t.title:`Sūrat ${sName(PL.n)}`+(PL.i>=0?` · ${PL.i+1}`:''),artist:t?(t.sub||''):rcNow().name,album:t?'Harfora · Duas & Ruqyah':'Harfora · The Holy Quran',artwork:[{src:'icon-512.png',sizes:'512x512',type:'image/png'}]});
  navigator.mediaSession.setActionHandler('play',plResume);navigator.mediaSession.setActionHandler('pause',plStop);
- navigator.mediaSession.setActionHandler('nexttrack',()=>{PL.end=null;PL.mode='surah';plNext()});navigator.mediaSession.setActionHandler('previoustrack',()=>{if(PL.n>1){PL.end=null;PL.n-=2;PL.mode='surah';plNext()}})}catch(e){}}
-/* follow along: keep the āyah being recited in view, unless you scrolled away in the last few seconds */
+ navigator.mediaSession.setActionHandler('nexttrack',()=>{if(PL.trk)return plStep(1);PL.end=null;PL.mode='surah';plNext()});navigator.mediaSession.setActionHandler('previoustrack',()=>{if(PL.trk)return plStep(-1);if(PL.n>1){PL.end=null;PL.n-=2;PL.mode='surah';plNext()}});
+ try{navigator.mediaSession.setActionHandler('seekto',e=>{if(e&&e.seekTime!=null&&(PL.trk||PL.file)){try{AU.currentTime=e.seekTime}catch(x){}}})}catch(x){}}catch(e){}}
+/* follow along. The āyah being recited stays at the top of the screen; an āyah taller than the screen scrolls through
+   at the reciter's pace (how far he is into it), so the page never runs ahead of him. Scrolling yourself pauses this for 4 seconds. */
 ['wheel','touchmove','keydown'].forEach(e=>addEventListener(e,ev=>{if(e==='keydown'&&!['ArrowUp','ArrowDown','PageUp','PageDown','Home','End',' '].includes(ev.key))return;PL.userScroll=Date.now()},{passive:true}));
-function plFollow(el,force){if(!el||(!force&&S.set.follow===false))return;if(!force&&Date.now()-PL.userScroll<4000)return;
- const r=el.getBoundingClientRect();const topSafe=86,bottomSafe=innerHeight-170;if(!force&&r.top>=topSafe&&r.bottom<=bottomSafe&&r.top<innerHeight*0.45)return;
- scrollTo({top:scrollY+r.top-topSafe-8,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
+const REDUCED=matchMedia('(prefers-reduced-motion:reduce)').matches;
+function followTick(){if(S.set.follow===false||Date.now()-PL.userScroll<4000||PL.seeking)return;const el=document.querySelector('.ayah.playing,.dua.playing');if(!el)return;
+ const top=88;const mi=$('#mini');const mt=mi&&!mi.hidden?mi.getBoundingClientRect().top:innerHeight-90;const avail=Math.max(120,mt-top-16);const r=el.getBoundingClientRect();
+ let p=0;if(PL.file&&PL.tm&&PL.i>=0){const c=PL.tm.find(x=>x[0]===PL.i+1);if(c)p=(AU.currentTime-c[1])/Math.max(0.2,c[2]-c[1])}else if(AU.duration&&isFinite(AU.duration))p=AU.currentTime/AU.duration;p=Math.min(1,Math.max(0,p));
+ const over=Math.max(0,r.height-avail*0.8);const target=Math.max(0,scrollY+r.top-top-8+over*p);const d=target-scrollY;if(Math.abs(d)<1)return;
+ if(REDUCED||Math.abs(d)>innerHeight*1.5){scrollTo(0,target);return}scrollTo(0,scrollY+d*Math.min(1,Math.abs(d)<40?0.25:0.12))}
+function plFollow(el){if(!el)return;PL.userScroll=0;const r=el.getBoundingClientRect();scrollTo({top:scrollY+r.top-96,behavior:REDUCED?'auto':'smooth'})}
 let LASTMETA='';
-function plUI(scroll){document.querySelectorAll('.ayah.playing').forEach(x=>x.classList.remove('playing'));
+function plUI(scroll){document.querySelectorAll('.ayah.playing,.dua.playing,.trk.playing').forEach(x=>x.classList.remove('playing'));
  const viewing=S.tab==='quran'&&!S.qlist?surahNow(S.surah):null;const on=PL.playing&&viewing&&PL.n===viewing.n;
- if(on&&PL.i>-2){const a=document.getElementById('ay-'+(PL.i<0?'b':PL.i));if(a){a.classList.add('playing');if(scroll)plFollow(a)}}
+ if(on&&PL.i>-2){const a=document.getElementById('ay-'+(PL.i<0?'b':PL.i));if(a)a.classList.add('playing')}
+ if(PL.trk&&PL.playing){const it=PL.trk.list[PL.trk.idx];if(it.id){const e=document.getElementById(it.id);if(e)e.classList.add('playing')}}
  if(PL.playing&&PL.n&&PL.i>=0){S.lastq={n:PL.n,a:PL.i+1,rc:S.set.reciter};const k=PL.n+':'+PL.i;if(k!==LASTMETA){LASTMETA=k;save();plMeta()}}
- const el=$('#mini');if(!el)return;const show=!!PL.n||!!viewing;el.hidden=!show;document.body.classList.toggle('hasmini',show);if(!show)return;
- const rc=rcNow();const sn=PL.n||viewing.n;const s=surahNow(sn);const tot=s?s.ayat.length:META[sn-1].ay;
- const what=!PL.n?`Play Sūrat ${esc(sName(sn))}`:(PL.file&&!PL.tm?`Sūrat ${esc(sName(sn))} · whole surah`:`${esc(sName(sn))} · ${PL.i<0?'opening':'āyah '+(PL.i+1)+' of '+tot}`);
- const extra=[PL.q?`playlist ${PL.qi+1}/${PL.q.length}`:'',PL.item&&PL.end&&!PL.q?rangeText(PL.item):'',S.set.rep>1?`repeat ${S.set.rep}×`:''].filter(Boolean).join(' · ');
- el.innerHTML=`${PL.n?ib('mprev',I2.prev,'Previous āyah'):''}<button class="ib pp" data-act="${PL.playing?'qstop':(PL.n?'mplay':'qplay')}" aria-label="${PL.playing?'Pause':'Play'}">${PL.playing?I2.pause:I2.play}</button>${PL.n?ib('mnext',I2.next,'Next āyah'):''}
- <button class="pinfo" data-act="mopen" aria-label="Show the āyah being recited"><b>${what}${PL.playing?'<span class="eq"><i></i><i></i><i></i></span>':''}</b>${esc(rc.name)}${extra?' · '+esc(extra):''}</button>${PL.n?ib('mclose',I2.x,'Close player'):''}`}
+ const el=$('#mini');if(!el)return;const show=!!PL.n||!!PL.trk||!!viewing;el.hidden=!show;document.body.classList.toggle('hasmini',show);if(!show)return;
+ const active=!!PL.n||!!PL.trk;let what,sub;
+ if(PL.trk){const it=PL.trk.list[PL.trk.idx];what=esc(it.title);sub=esc(it.sub||'')+(PL.trk.list.length>1?` · ${PL.trk.idx+1}/${PL.trk.list.length}`:'')}
+ else{const rc=rcNow();const sn=PL.n||viewing.n;const s=surahNow(sn);const tot=s?s.ayat.length:META[sn-1].ay;
+  what=!PL.n?`Play Sūrat ${esc(sName(sn))}`:(PL.file&&!PL.tm?`Sūrat ${esc(sName(sn))}`:`${esc(sName(sn))} · ${PL.i<0?'opening':'āyah '+(PL.i+1)+' of '+tot}`);
+  const extra=[PL.q?`playlist ${PL.qi+1}/${PL.q.length}`:'',PL.item&&PL.end&&!PL.q?rangeText(PL.item):'',S.set.rep>1?`repeat ${S.set.rep}×`:''].filter(Boolean).join(' · ');sub=esc(rc.name)+(extra?' · '+esc(extra):'')}
+ el.innerHTML=`<div class="mrow">${active?ib('mprev',I2.prev,PL.trk?'Previous':'Previous āyah'):''}<button class="ib pp" data-act="${PL.playing?'qstop':(active?'mplay':'qplay')}" aria-label="${PL.playing?'Pause':'Play'}">${PL.playing?I2.pause:I2.play}</button>${active?ib('mnext',I2.next,PL.trk?'Next':'Next āyah'):''}
+ <button class="pinfo" data-act="mopen" aria-label="Show what is playing"><b>${what}${PL.playing?'<span class="eq"><i></i><i></i><i></i></span>':''}</b>${sub}</button>${active?ib('mclose',I2.x,'Close player'):''}</div>
+ <div class="mprog"><span id="mcur">0:00</span><input id="mseek" type="range" min="0" max="1" step="0.1" value="0" aria-label="Position in the recitation" ${active?'':'disabled'}><span id="mdur">--:--</span></div>`;plProg()}
 
 /* ---------------- recite (Tarteel-style) ---------------- */
 let RS=null;
@@ -1363,13 +1454,13 @@ const OFF={busy:'',done:0,total:0,stop:false,counts:{}};
 async function offCounts(){if(!CAN_SW)return;try{const d=await caches.open('harfora-data');const dk=await d.keys();OFF.counts.text=dk.filter(r=>/\/data\/quran\/\d{3}\.js/.test(r.url)).length;
 const a=await caches.open('harfora-audio');const ak=await a.keys();RECITERS.forEach(r=>OFF.counts[r.f]=ak.filter(x=>x.url.includes('/'+r.f+'/')&&/\.mp3/.test(x.url)).length);const el=$('#offbox');if(el)el.innerHTML=offHtml()}catch(e){}}
 function offHtml(){const c=OFF.counts;const row=(label,key,have,total,act)=>`<div class="row"><span><b>${label}</b><br><span class="muted small">${have||0} of ${total} saved${OFF.busy===key?` · saving ${OFF.done}/${OFF.total}…`:''}</span></span>${OFF.busy===key?`<button class="btn ghost" data-act="offstop" style="min-height:44px">Stop</button>`:`<button class="btn ${have>=total?'ghost':'gold'}" data-act="${act}" data-k="${key}" style="min-height:44px" ${OFF.busy?'disabled':''}>${have>=total?'Saved ✓':'Save'}</button>`}</div>`;
-return row('The whole Quran text (114 surahs)','text',c.text,114,'offtext')+RECITERS.filter(r=>r.h).map(r=>{const tot=r.t==='s'?META.filter(m=>rcHas(r,m.n)).length:6236;return row(r.name+(r.t==='s'?` · ${tot} surahs`:' · complete Quran'),'r:'+r.f,c[r.f],tot,'offaud')}).join('')}
+return row('The whole Quran text (114 surahs)','text',c.text,114,'offtext')+RECITERS.filter(r=>r.h).map(r=>{const tot=isS(r)?META.filter(m=>rcHas(r,m.n)).length:6236;return row(r.name+(isS(r)?` · ${tot} surahs`:' · complete Quran'),'r:'+r.f,c[r.f],tot,'offaud')}).join('')}
 async function offRun(key,urls){OFF.busy=key;OFF.done=0;OFF.total=urls.length;OFF.stop=false;try{await navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 const upd=()=>{const el=$('#offbox');if(el)el.innerHTML=offHtml()};upd();let i=0,last=0;
 const worker=async()=>{while(i<urls.length&&!OFF.stop){const u=urls[i++];try{await fetch(u,{mode:'cors'})}catch(e){}OFF.done++;if(Date.now()-last>400){last=Date.now();upd()}}};
 await Promise.all(Array.from({length:6},worker));OFF.busy='';await offCounts();upd();if(!OFF.stop)toast('Saved for offline','You can now use it without internet.',IC.check)}
 function offTextUrls(){return META.map(m=>new URL(`data/quran/${p3(m.n)}.js`,location.href).href)}
-function offAudioUrls(f){const r=RECITERS.find(x=>x.f===f);if(r&&r.t==='s'){const u=[];META.forEach(m=>{if(rcHas(r,m.n)){u.push(surahFile(r,m.n,true));if(r.read)u.push(`https://www.mp3quran.net/api/v3/ayat_timing?surah=${m.n}&read=${r.read}`)}});return u}
+function offAudioUrls(f){const r=RECITERS.find(x=>x.f===f);if(r&&isS(r)){const u=[];META.forEach(m=>{if(rcHas(r,m.n)){u.push(surahFile(r,m.n,true));if(r.read)u.push(`https://www.mp3quran.net/api/v3/ayat_timing?surah=${m.n}&read=${r.read}`)}});return u}
 const u=[audioUrl(f,1,1)];META.forEach(m=>{for(let a=1;a<=m.ay;a++)u.push(audioUrl(f,m.n,a))});return [...new Set(u)]}
 function offCard(){if(location.protocol==='file:')return `<div class="card"><h2>Offline</h2><p class="muted small">You're using the Harfora folder. Everything you downloaded with “Set up offline” works without internet.</p></div>`;
 if(!CAN_SW)return '';setTimeout(offCounts,50);
@@ -1521,7 +1612,7 @@ case 'qrr':S.set.rrep=+t.dataset.v;save();document.querySelectorAll('[data-act=q
 case 'qrange':{const s=surahNow(S.surah);if(!s)break;let a=+($('#rfa')||{}).value||1,b=+($('#rta')||{}).value||s.ayat.length;if(b<a)[a,b]=[b,a];plStart({n:s.n,a,n2:s.n,a2:b});break}
 case 'qaddr':{const s=surahNow(S.surah);if(!s)break;let a=+($('#rfa')||{}).value||1,b=+($('#rta')||{}).value||s.ayat.length;if(b<a)[a,b]=[b,a];pickOpen({n:s.n,a,n2:s.n,a2:b});break}
 case 'qgo':{const v=+($('#qgo')||{}).value;const s=surahNow(S.surah);if(!s||!v)break;const a=Math.min(Math.max(1,v),s.ayat.length);const e=document.getElementById('ay-'+(a-1));if(e){e.classList.remove('flash');void e.offsetWidth;e.classList.add('flash');plFollow(e,true)}break}
-case 'qview':S.qview=t.dataset.v;S.plOpen='';S.plDelAsk='';save();render();break;
+case 'qview':S.qview=t.dataset.v;S.duaOpen=0;S.plOpen='';S.plDelAsk='';save();render();break;
 case 'resume':{const l=S.lastq;if(!l)break;S.surah=l.n;S.qlist=false;S.jump={n:l.n,a:l.a};save();render();plStart({n:l.n,a:l.a,rc:l.rc});break}
 case 'jopen':{const r=juzRange(+t.dataset.j);S.surah=r.n;S.qlist=false;S.jump={n:r.n,a:r.a};save();render();scrollTo(0,0);break}
 case 'jplay':{const r=juzRange(+t.dataset.j);S.surah=r.n;S.qlist=false;S.jump={n:r.n,a:r.a};save();render();plStart(r);break}
@@ -1536,11 +1627,21 @@ case 'plloop':{const p=(S.pls||[]).find(x=>x.id===t.dataset.id);if(p){p.loop=!p.
 case 'pldel':{const id=t.dataset.id;if(S.plDelAsk===id){S.pls=(S.pls||[]).filter(x=>x.id!==id);S.plOpen='';S.plDelAsk='';save();toast('Playlist deleted','',IC.check)}else S.plDelAsk=id;render();break}
 case 'plmv':{const p=(S.pls||[]).find(x=>x.id===t.dataset.id);if(!p)break;const i=+t.dataset.i,j=i+(+t.dataset.d);if(j<0||j>=p.items.length)break;[p.items[i],p.items[j]]=[p.items[j],p.items[i]];save();render();break}
 case 'plrm':{const p=(S.pls||[]).find(x=>x.id===t.dataset.id);if(!p)break;p.items.splice(+t.dataset.i,1);save();render();break}
+case 'duaopen':S.duaOpen=+t.dataset.id;render();scrollTo(0,0);break;
+case 'duaback':S.duaOpen=0;render();scrollTo(0,0);break;
+case 'duaplay':duaPlayChapter(+t.dataset.id,+t.dataset.i);break;
+case 'duaall':duaPlayChapter(+t.dataset.id,0);break;
+case 'duachap':S.duaOpen=+t.dataset.id;render();scrollTo(0,0);duaPlayChapter(+t.dataset.id,0);break;
+case 'rqv':{const i=+t.dataset.i||0;plStart(RUQ[i],RUQ,'ruqyah',i);break}
+case 'rqopen':{const it=RUQ[+t.dataset.i];S.surah=it.n;S.qlist=false;S.jump={n:it.n,a:it.a};save();render();scrollTo(0,0);break}
+case 'rqsave':{S.pls=S.pls||[];S.pls.push({id:'p'+Date.now(),name:'Ruqyah verses',items:RUQ.map(x=>Object.assign({},x,{rc:S.set.reciter}))});save();toast('Saved','“Ruqyah verses” is now in your playlists.',IC.check);break}
+case 'rqrec':trkPlay(rqTracks(+t.dataset.k),+t.dataset.i||0,'ruqyah');break;
+case 'rqfull':trkPlay(RQFULL,0,'ruqyah');break;
 case 'mprev':plStep(-1);break;
 case 'mnext':plStep(1);break;
 case 'mplay':plResume();break;
 case 'mclose':plClose();break;
-case 'mopen':{if(!PL.n){const s=surahNow(S.surah);if(s)plStart({n:s.n,a:1});break}if(S.tab!=='quran'||S.qlist||S.surah!==PL.n){S.tab='quran';S.qlist=false;S.surah=PL.n;save();render()}const e=document.getElementById('ay-'+(PL.i<0?'b':PL.i));if(e){PL.userScroll=0;plFollow(e,true)}break}
+case 'mopen':{if(PL.trk){const it=PL.trk.list[PL.trk.idx];const e=it.id&&document.getElementById(it.id);if(e)plFollow(e);break}if(!PL.n){const s=surahNow(S.surah);if(s)plStart({n:s.n,a:1});break}if(S.tab!=='quran'||S.qlist||S.surah!==PL.n){S.tab='quran';S.qlist=false;S.surah=PL.n;save();render()}const e=document.getElementById('ay-'+(PL.i<0?'b':PL.i));if(e){PL.userScroll=0;plFollow(e,true)}break}
 case 'qplay':{const s=surahNow(S.surah);if(!s)break;plStart({n:s.n,a:1});break}
 case 'sopen':S.rf=1;S.rt=0;S.surah=+t.dataset.n;S.qlist=false;save();render();scrollTo(0,0);break;
 case 'qlist':S.qlist=true;save();render();scrollTo(0,0);break;
@@ -1580,8 +1681,8 @@ case 'test':speak('السَّلَامُ عَلَيْكُمْ، أَهْلًا و
 case 'reset':$('#resetbox').innerHTML='<p><b>Delete all XP, streak and progress?</b></p><div class="confirm"><button class="btn gold" data-act="reset2">Yes, reset</button><button class="btn ghost" data-act="tab" data-tab="me">Cancel</button></div>';break;
 case 'reset2':{const set=S.set;S=JSON.parse(JSON.stringify(DEF));S.set=set;S.tab='learn';save();render();break}
 }});
-document.addEventListener('input',ev=>{if(ev.target.id==='qs'||ev.target.id==='ts'){const k=ev.target.id;S.set[k]=+ev.target.value;save();applySizes();const v=$('#'+k+'v');if(v)v.textContent=Math.round(S.set[k]*100)+'%';return}if(ev.target.id==='numin'){S.numv=ev.target.value;const o=$('#numout');if(o)o.innerHTML=numOut(numLab(ev.target.value));return}if(ev.target.id==='qsearch'){S.qq=ev.target.value;const l=$('#slist');if(l)l.innerHTML=surahRows(S.qq);return}if(ev.target.id==='rate'){S.set.rate=+ev.target.value;$('#ratev').textContent=S.set.rate.toFixed(2)+'×';save()}});
-document.addEventListener('change',ev=>{if(ev.target.id==='rfa'){S.rf=+ev.target.value;return}if(ev.target.id==='rta'){S.rt=+ev.target.value;return}if(ev.target.id==='rsel'){recStop();S.surah=+ev.target.value;save();RS=null;render();return}if(ev.target.id==='rcsel'){S.set.reciter=ev.target.value;save();const was=PL.playing;plStop();const y=scrollY;render();scrollTo(0,y);if(was){PL.mode='surah';plPlay(Math.max(PL.i,0))}return}if(ev.target.id==='voice'){S.set.voice=ev.target.value;save();speak('مَرْحَبًا')}});
+document.addEventListener('input',ev=>{if(ev.target.id==='mseek'){PL.seeking=true;const v=+ev.target.value;const tt=plTime();const c=$('#mcur');if(c)c.textContent=tt.by==='i'?'āyah '+(v+1):fmt(v);ev.target.style.setProperty('--p',(tt.dur?v/tt.dur*100:0)+'%');return}if(ev.target.id==='dsearch'){S.dq=ev.target.value;const l=$('#dlist');const list=duaIdx();if(l&&list)l.innerHTML=duaRows(list,S.dq.trim().toLowerCase(),DUA_TOP.map(id=>list.find(x=>x.id===id)).filter(Boolean),x=>`<div class="prow"><button class="pmain" data-act="duaopen" data-id="${x.id}"><b>${esc(x.t)}</b></button>${ib('duachap',I2.play,'Play '+esc(x.t),`data-id="${x.id}"`)}</div>`);return}if(ev.target.id==='qs'||ev.target.id==='ts'){const k=ev.target.id;S.set[k]=+ev.target.value;save();applySizes();const v=$('#'+k+'v');if(v)v.textContent=Math.round(S.set[k]*100)+'%';return}if(ev.target.id==='numin'){S.numv=ev.target.value;const o=$('#numout');if(o)o.innerHTML=numOut(numLab(ev.target.value));return}if(ev.target.id==='qsearch'){S.qq=ev.target.value;const l=$('#slist');if(l)l.innerHTML=surahRows(S.qq);return}if(ev.target.id==='rate'){S.set.rate=+ev.target.value;$('#ratev').textContent=S.set.rate.toFixed(2)+'×';save()}});
+document.addEventListener('change',ev=>{if(ev.target.id==='mseek'){PL.seeking=false;plSeek(+ev.target.value);return}if(ev.target.id==='rfa'){S.rf=+ev.target.value;return}if(ev.target.id==='rta'){S.rt=+ev.target.value;return}if(ev.target.id==='rsel'){recStop();S.surah=+ev.target.value;save();RS=null;render();return}if(ev.target.id==='rcsel'){S.set.reciter=ev.target.value;save();const was=PL.playing;plStop();const y=scrollY;render();scrollTo(0,y);if(was){PL.mode='surah';plPlay(Math.max(PL.i,0))}return}if(ev.target.id==='voice'){S.set.voice=ev.target.value;save();speak('مَرْحَبًا')}});
 document.addEventListener('keydown',ev=>{if(!LS||$('#lesson').hidden)return;const e=LS.q[LS.i];
 if(ev.key==='Escape'){closeSheet();return}
 if(ev.key==='Enter'){ev.preventDefault();if(LS.finished)closeSheet();else if(LS.done||(e&&e.type==='teach'))next();else check();return}

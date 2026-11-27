@@ -1,5 +1,5 @@
 /* Harfora service worker: makes the app, the Quran text and saved recitations work offline. */
-const SHELL='harfora-shell-v2', DATA='harfora-data', AUD='harfora-audio';
+const SHELL='harfora-shell-v3', DATA='harfora-data', AUD='harfora-audio';
 const SHELL_FILES=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png','./apple-touch-icon.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(SHELL).then(c=>c.addAll(SHELL_FILES)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('harfora-shell')&&k!==SHELL).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
@@ -15,7 +15,7 @@ const u0=x=>new URL(x);
 async function audio(req){
   const c=await caches.open(AUD); const url=req.url;
   let hit=await c.match(url);
-  if(!hit&&u0(url).hostname==='cdn.mp3quran.net'&&req.headers.get('range')) return fetch(req); // stream big surah files; "Save" in the app stores them
+  if(!hit&&u0(url).hostname!=='everyayah.com'&&req.headers.get('range')) return fetch(req); // stream big surah files; "Save" in the app stores them
   if(!hit){ try{ const res=await fetch(url,{mode:'cors'}); if(res.ok){ await c.put(url,res.clone()); hit=res } else return res }catch(e){ return fetch(req) } }
   return ranged(req,hit.clone());
 }
@@ -23,7 +23,8 @@ async function cacheFirst(req,name){const c=await caches.open(name);const hit=aw
 async function networkFirst(req,name){const c=await caches.open(name);try{const res=await fetch(req);if(res.ok)c.put(req.url,res.clone());return res}catch(e){const hit=await c.match(req.url,{ignoreSearch:false});if(hit)return hit;throw e}}
 self.addEventListener('fetch',e=>{
   const req=e.request; if(req.method!=='GET') return; const u=new URL(req.url);
-  if(u.hostname==='everyayah.com'||u.hostname==='cdn.mp3quran.net'){e.respondWith(audio(req));return}
+  if(u.hostname==='everyayah.com'||u.hostname==='cdn.mp3quran.net'||(u.hostname==='www.hisnmuslim.com'&&u.pathname.startsWith('/audio/'))){e.respondWith(audio(req));return}
+  if(u.hostname==='www.hisnmuslim.com'&&u.pathname.startsWith('/api/')){e.respondWith(cacheFirst(req,DATA));return}
   if(u.hostname==='www.mp3quran.net'&&u.pathname.includes('ayat_timing')){e.respondWith(cacheFirst(req,DATA));return}
   if(u.origin===location.origin&&/\/data\/quran\//.test(u.pathname)){e.respondWith(cacheFirst(req,DATA));return}
   if(/fonts\.(googleapis|gstatic)\.com$/.test(u.hostname)){e.respondWith(cacheFirst(req,DATA));return}

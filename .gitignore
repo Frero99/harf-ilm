@@ -5,3 +5,6 @@ Harfora.app/
 setup.log
 .DS_Store
 setup2.log
+.tmptest/
+data/duas/
+extras.log
