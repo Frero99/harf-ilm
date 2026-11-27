@@ -632,7 +632,7 @@ function wordView(words,wi){const w=words[wi];if(w.h)return{h:w.h,cls:new Set(w.
 const legend=()=>`<div class="leg">${TJLEG.map(([k,n])=>`<span><i class="tjd-${k}"></i>${n}</span>`).join('')}</div>`;
 
 /* reciters. t:'s' = one file per surah (mp3quran.net etc.) with āyah timings; otherwise āyah-by-āyah files from everyayah.com */
-const ACHL={33:1,38:1,60:1,61:1,64:1,67:1,68:1,69:1,70:1,71:1,88:1,89:1,90:1,97:1,98:1,99:1,100:1,101:1,102:1,103:1,104:1,105:1,106:1,107:1,108:1,109:1,110:1,111:1,112:1,113:1,114:1};
+const ACHL={33:1,60:1,61:1,64:1,67:1,68:1,69:1,70:1,71:1,88:1,89:1,90:1,97:1,98:1,99:1,100:1,101:1,102:1,103:1,104:1,105:1,106:1,107:1,108:1,109:1,110:1,111:1,112:1,113:1,114:1};
 const ACHM={1:'001',6:'006',12:'010',13:'013',14:'014',15:'015',16:'016',17:'017',18:'018',23:'023',25:'025',35:'035',36:'036',37:'037',44:'044',45:'045',46:'046',47:'047',48:'048',49:'049',50:'050',52:'052',53:'053',54:'054',55:'055',56:'056',57:'057',58:'058',59:'059',79:'079',80:'080',82:'082',87:'087',91:'091',92:'092',93:'093',94:'094',95:'095',96:'096'};
 const MS='https://cdn.mp3quran.net/audio/';
 /* ea: āyah-by-āyah files on everyayah.com (used for the downloaded Mac folder); ms: the same reciter as one file per surah with exact āyah timings on mp3quran.net (used online: gapless, with a timeline) */
@@ -650,7 +650,7 @@ const RECITERS=[
 {f:'ahmad-ajmi',name:'Ahmad Al-Ajmy',h:0,t:'s',src:MS+'ahmad-ajmi/r1/',read:5},
 {f:'badr-turki',name:'Badr Al-Turki',h:0,t:'s',src:MS+'badr-turki/r1/',note:'Exact āyah timings aren\u2019t published for Sheikh Badr Al-Turki, so the whole surah plays with a timeline but āyahs aren\u2019t highlighted.'},
 {f:'minshawi',name:'Muhammad Siddiq Al-Minshawi · Hafs',h:0,t:'s',src:MS+'muhammad-minshawi/r1/',read:112},
-{f:'ibn-achoura',name:'Abdul Muttalib Ibn Achoura · Asbahani',h:0,t:'s',src:'https://podcasts.qurancentral.com/abdul-muttalib-ibn-achoura-asbahani/abdul-muttalib-ibn-achoura-',map:ACHM,local:ACHL,note:'Recited in the Asbahani narration (Warsh \u2192 al-Asbahani), so some words differ from the Hafs text shown, and āyahs aren\u2019t highlighted. He has only recorded part of the Quran in this narration: 39 surahs stream online, and 67 surahs are in your downloaded Harfora folder on your Mac (it also has the ones published on midad.com).'},
+{f:'ibn-achoura',name:'Abdul Muttalib Ibn Achoura · Asbahani',h:0,t:'s',src:'https://podcasts.qurancentral.com/abdul-muttalib-ibn-achoura-asbahani/abdul-muttalib-ibn-achoura-',map:ACHM,local:ACHL,note:'Recited in the Asbahani narration (Warsh \u2192 al-Asbahani), so some words differ from the Hafs text shown, and āyahs aren\u2019t highlighted. He has only recorded part of the Quran in this narration: 39 surahs stream online, and 69 surahs are in your downloaded Harfora folder on your Mac (it also has the ones published on midad.com).'},
 {f:'Alafasy_128kbps',name:'Mishary Alafasy',h:0,ea:1,ms:{src:MS+'mishary-alafasy/r1/',read:123}},
 {f:'Nasser_Alqatami_128kbps',name:'Nasser Al-Qatami',h:0,ea:1,ms:{src:MS+'nasser-qatami/r1/',read:86}},
 {f:'Ghamadi_40kbps',name:'Saad Al-Ghamdi',h:0,ea:1,ms:{src:MS+'saad-ghamdi/r1/',read:30}}];
