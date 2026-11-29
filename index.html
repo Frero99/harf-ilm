@@ -346,6 +346,32 @@ body.hasmini .app{padding-bottom:250px}
 .sect{font-family:var(--fd);font-size:16px;color:var(--g2);margin:18px 4px 6px}
 .dua.playing,.ayah.playing{border-color:var(--g2)}
 .trk.playing{border-color:var(--g2);box-shadow:0 0 0 1px var(--g2)}
+
+/* ---- layouts: m = phone (default), t = iPad, d = computer ---- */
+.qgrid{display:block}
+html[data-lay=t] .app,html[data-lay=t] .top{max-width:940px}
+html[data-lay=t] .lhead,html[data-lay=t] .lbody,html[data-lay=t] .lfoot>div{max-width:860px}
+html[data-lay=t] .tabs{width:min(900px,calc(100% - 20px))}
+html[data-lay=t] .mini{width:min(900px,calc(100% - 20px))}
+html[data-lay=t] .slist{grid-template-columns:repeat(2,minmax(0,1fr))}
+html[data-lay=t] body{font-size:18px}
+html[data-lay=d] body{font-size:18px}
+html[data-lay=d] .top{max-width:1400px;padding-left:130px}
+html[data-lay=d] .app{max-width:1400px;padding:0 28px 140px 140px}
+html[data-lay=d] .tabs{left:18px;top:96px;bottom:auto;transform:none;width:100px;border-radius:24px}
+html[data-lay=d] .tabs div{grid-template-columns:1fr;gap:4px;padding:6px 0}
+html[data-lay=d] .tabs button{min-height:76px}
+html[data-lay=d] .tabs button[aria-current=page]::after{bottom:auto;left:6px;top:50%;transform:translateY(-50%)}
+html[data-lay=d] .mini{bottom:16px;left:calc(50% + 60px);width:min(980px,calc(100% - 180px))}
+html[data-lay=d] body.hasmini .app{padding-bottom:170px}
+html[data-lay=d] .slist{grid-template-columns:repeat(3,minmax(0,1fr))}
+html[data-lay=d] .lhead,html[data-lay=d] .lbody,html[data-lay=d] .lfoot>div{max-width:980px}
+html[data-lay=d] .qgrid{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:24px;align-items:start}
+html[data-lay=d] .qside{order:2;position:sticky;top:84px;max-height:calc(100vh - 110px);overflow:auto;border-radius:24px;scrollbar-width:thin}
+html[data-lay=d] .qmain{order:1;min-width:0}
+html[data-lay=d] .qmain .ayah{padding:22px 26px}
+html[data-lay=d] .unit,html[data-lay=d] #main>.card,html[data-lay=d] #main>.hero{max-width:1100px;margin-left:auto;margin-right:auto}
+html[data-lay=t] .qmain .ayah{padding:20px 22px}
 </style>
 </head>
 <body>
@@ -651,6 +677,7 @@ const RECITERS=[
 {f:'badr-turki',name:'Badr Al-Turki',h:0,t:'s',src:MS+'badr-turki/r1/',note:'Exact āyah timings aren\u2019t published for Sheikh Badr Al-Turki, so the highlight and scrolling follow an estimate based on the length of each āyah.'},
 {f:'minshawi',name:'Muhammad Siddiq Al-Minshawi · Hafs',h:0,t:'s',src:MS+'muhammad-minshawi/r1/',read:112},
 {f:'ibn-achoura',name:'Abdul Muttalib Ibn Achoura · Asbahani',h:0,t:'s',src:'https://podcasts.qurancentral.com/abdul-muttalib-ibn-achoura-asbahani/abdul-muttalib-ibn-achoura-',map:ACHM,local:ACHL,note:'Recited in the Asbahani narration (Warsh \u2192 al-Asbahani), so some words differ from the Hafs text shown. Exact āyah timings aren\u2019t published for him, so the highlight and scrolling follow an estimate. He has only recorded part of the Quran: 38 surahs stream online and 68 are in the downloaded Harfora folder on your Mac. Surahs he hasn\u2019t recorded are not offered for him.'},
+{f:'duruqi',name:'Muhammad Mahmoud Al-Duruqi · Qālūn',h:0,t:'s',src:'https://archive.org/download/mohammed-mahmoud-al-darrouqi/',map:{8:'008',12:'012'},local:{},note:'Shaykh Muhammad Mahmoud al-Duruqi leads Qiyām at Masjid Mawlay Muhammad in Tripoli, Libya, and recites in the Qālūn \u02bfan Nāfi\u02bf narration, so some words differ from the Hafs text shown. Only two complete surahs of his are published as audio files so far (Al-Anfāl and Yūsuf); his other recitations are videos, so he appears only on those two surahs. Exact āyah timings aren\u2019t published, so the highlight follows an estimate.'},
 {f:'Alafasy_128kbps',name:'Mishary Alafasy',h:0,ea:1,ms:{src:MS+'mishary-alafasy/r1/',read:123}},
 {f:'Nasser_Alqatami_128kbps',name:'Nasser Al-Qatami',h:0,ea:1,ms:{src:MS+'nasser-qatami/r1/',read:86}},
 {f:'Ghamadi_40kbps',name:'Saad Al-Ghamdi',h:0,ea:1,ms:{src:MS+'saad-ghamdi/r1/',read:30}}];
@@ -1180,7 +1207,7 @@ const nav=`<div class="qnav"><button class="btn ghost" data-act="qlist" style="m
 if(!s){const err=QERR[n];return nav+`<h2 class="ar qr" lang="ar" style="text-align:center;font-size:36px;margin:14px 0 0">سورة ${m.ar}</h2><p class="muted" style="text-align:center;margin:0">${m.n}. ${esc(m.name)} · ${esc(m.en)} · ${m.ay} āyāt</p><div class="card" style="text-align:center">${err?`<p><b>This surah isn’t downloaded yet.</b></p><p class="muted small">Run “Set up offline” in the Harfora folder once while online and the whole Quran works offline. Or connect to the internet and open the downloaded Harf Ilm app (the claude.ai preview can only show the built-in surahs).</p><button class="btn ghost" data-act="qretry">Try again</button>`:`<div class="starwrap" style="margin:0 auto">${STAR3D}</div><p class="muted">Loading the surah…</p>`}</div>`}
 const st=S.set;const rc=rcFor(n);
 const tg=(k,l)=>`<div class="row"><span>${l}</span><button class="switch" role="switch" aria-checked="${!!st[k]}" data-act="qset" data-k="${k}" aria-label="${l}"></button></div>`;
-let h=nav+`<div class="card" style="padding-bottom:10px"><h2>Listen & read</h2>
+let h=nav+`<div class="qgrid"><aside class="qside"><div class="card" style="padding-bottom:10px"><h2>Listen & read</h2>
 <div class="row"><label for="rcsel">Reciter</label><select id="rcsel">${(()=>{const av=RECITERS.filter(r=>rcHas(r,n));const g=(h,l)=>{const L=av.filter(r=>!!r.h===h);return L.length?`<optgroup label="${l}">${L.map(r=>`<option value="${r.f}" ${r===rc?'selected':''}>${esc(r.name)}</option>`).join('')}</optgroup>`:''};return g(true,'Imams of the Two Holy Mosques')+g(false,'Other reciters')})()}</select></div>
 ${rcPref()!==rc?`<p class="small" style="color:var(--g2)">${esc(rcPref().name)} hasn\u2019t recorded S\u016brat ${esc(m.name)}, so ${esc(rc.name)} recites it. Your choice comes back on the surahs he has recorded.</p>`:''}
 <div class="row"><span>Repeat each āyah</span><div class="seg">${[1,3,5].map(n=>`<button data-act="qrep" data-v="${n}" aria-pressed="${st.rep===n}">${n}×</button>`).join('')}</div></div>
@@ -1198,11 +1225,11 @@ ${tg('follow','Scroll along with the reciter')}${tg('cont','Play on into the nex
 ${tg('tj','Tajwīd colours')}${tg('qtr','Transliteration')}${tg('qtl','English translation')}${tg('gloss','Meaning under each word')}</details>
 ${rc.note?`<p class="small" style="color:var(--g2)">${esc(rc.note)}</p>`:''}${st.tj?legend():''}
 <p class="muted small">Recitations and the full Quran text work offline from the Harfora folder after you run “Set up offline” once; otherwise they stream from everyayah.com, mp3quran.net and quran.com. Tajwīd colours come from the quran.com tajwīd marks; the transliteration colours follow the same rules word by word. A teacher or a printed tajwīd muṣḥaf has the final word. Translation: Saheeh International. Video recitations with translation: <a href="https://www.youtube.com/@HaramainRecordingsTranslations">Haramain Translations on YouTube</a>.</p></div>
-<div class="qmsg" id="qmsg">${esc(PL.err||'')}</div>
+</aside><div class="qmain"><div class="qmsg" id="qmsg">${esc(PL.err||'')}</div>
 <h2 class="ar qr" lang="ar" style="text-align:center;font-size:36px;margin:10px 0 0">سورة ${m.ar}</h2><p class="muted" style="text-align:center;margin:0">${m.n}. ${esc(m.name)} · ${esc(m.en)} · ${s.ayat.length} āyāt${s.full?'':' · built-in text'}</p>`;
 if(s.n!==1&&s.n!==9)h+=ayahHtml(BASMALA,-1,0,'In the name of Allah, the Most Gracious, the Most Merciful.','b');
 s.ayat.forEach((a,ai)=>{h+=ayahHtml(a,ai,ai+1,s.tl[ai],ai)});
-h+=`<div class="qpanel" id="qpanel" aria-live="polite"></div>`;return h}
+h+=`</div></div><div class="qpanel" id="qpanel" aria-live="polite"></div>`;return h}
 
 /* ---------------- juz, bookmarks, playlists ---------------- */
 const JUZ=[[1,1],[2,142],[2,253],[3,93],[4,24],[4,148],[5,83],[6,111],[7,88],[8,41],[9,93],[11,6],[12,53],[15,1],[17,1],[18,75],[21,1],[23,1],[25,21],[27,56],[29,46],[33,31],[36,28],[39,32],[41,47],[46,1],[51,31],[58,1],[67,1],[78,1]];
@@ -1478,6 +1505,7 @@ return `<section class="hero" data-tilt><div class="starwrap">${STAR3D}</div><di
 <div class="stats" style="margin-top:16px"><div class="stat"><b>${curStreak()}</b>day streak</div><div class="stat"><b>${S.xp}</b>total XP</div><div class="stat"><b>${learned().length}</b>words &amp; phrases</div><div class="stat"><b>${ld}/${LESSONS.length}</b>lessons</div></div>
 <div class="card"><h2>Medals <span class="small muted" style="font-family:var(--fb)">${Object.keys(S.ach).length}/${ACH.length}</span></h2><div class="medals">${ACH.map(a=>`<div class="medal ${S.ach[a.id]?'':'off'}" title="${esc(a.d)}"><div class="coin">${IC.medal}</div>${esc(a.t)}<div class="muted" style="font-weight:600;font-size:13px">${esc(a.d)}</div></div>`).join('')}</div></div>
 <div class="card"><h2>Settings</h2>
+<div class="row"><span>Screen layout<br><span class="muted small">Auto picks by the size of your window</span></span><div class="seg">${[['auto','Auto'],['m','Phone'],['t','iPad'],['d','Computer']].map(([k,l])=>`<button data-act="lay" data-v="${k}" aria-pressed="${(S.set.layout||'auto')===k}">${l}</button>`).join('')}</div></div>
 <div class="row"><span>Sounds &amp; vibration</span><button class="switch" role="switch" aria-checked="${S.set.sound}" data-act="snd" aria-label="Sounds and vibration"></button></div>
 <div class="row"><span>Daily goal</span><div class="seg">${[10,20,30,50].map(g=>`<button data-act="goal" data-g="${g}" aria-pressed="${S.set.goal===g}">${g} XP</button>`).join('')}</div></div>
 <div class="row"><span>Show transliteration<br><span class="muted small">Turn off once you can read, to train your eyes</span></span><button class="switch" role="switch" aria-checked="${S.set.tr}" data-act="tr" aria-label="Show transliteration"></button></div>
@@ -1489,7 +1517,11 @@ ${voices.length?'':`<p class="small muted">To hear the Arabic, add an Arabic voi
 </div>
 ${offCard()}<div class="card"><h2>Progress</h2><p class="small muted">Your progress is saved in this browser on this device only.</p><div class="confirm"><button class="btn ghost" data-act="intro">Replay the intro</button></div><div id="resetbox" style="margin-top:10px"><button class="btn ghost" data-act="reset">Reset all progress</button></div></div>`+vPlan()}
 
-function applySizes(){const r=document.documentElement.style;r.setProperty('--qs',S.set.qs||1);r.setProperty('--ts',S.set.ts||1)}
+/* screen layout: phone, iPad or computer (auto picks by window width) */
+function layNow(){const L=S.set.layout||'auto';if(L!=='auto')return L;const w=innerWidth;return w<760?'m':w<1100?'t':'d'}
+function applyLayout(){const l=layNow();if(document.documentElement.dataset.lay!==l){document.documentElement.dataset.lay=l;return true}return false}
+addEventListener('resize',()=>{if((S.set.layout||'auto')==='auto'&&applyLayout()&&typeof render==='function'){const y=scrollY;render();scrollTo(0,y)}});
+function applySizes(){const r=document.documentElement.style;r.setProperty('--qs',S.set.qs||1);r.setProperty('--ts',S.set.ts||1);applyLayout()}
 function render(){topbar();if(S.tab!=='recite')recStop();if(S.tab==='recite'&&PL.playing)plStop();applySizes();if(S.tab==='plan')S.tab='me';const V={learn:vLearn,review:vReview,quran:vQuran,recite:vRecite,me:vMe}[S.tab]||vLearn;$('#main').innerHTML=V();if(S.tab==='recite')updRecite();plUI();if(S.tab==='quran'&&S.jump){const j=S.jump;S.jump=null;setTimeout(()=>{const e=document.getElementById('ay-'+(j.a-1));if(e){e.classList.add('flash');plFollow(e,true)}},60)}
 document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-current',b.dataset.tab===S.tab?'page':'false'));decorate()}
 
@@ -1655,6 +1687,7 @@ case 'qlist':S.qlist=true;save();render();scrollTo(0,0);break;
 case 'qnav':S.rf=1;S.rt=0;S.surah=Math.min(114,Math.max(1,S.surah+(+t.dataset.d)));save();render();scrollTo(0,0);break;
 case 'qretry':QERR[S.surah]=0;QTRY[S.surah]=0;render();break;
 case 'qstop':plStop();break;
+case 'lay':S.set.layout=t.dataset.v;save();applyLayout();{const y=scrollY;render();scrollTo(0,y)}break;
 case 'qcont':S.set.cont=S.set.cont===false;save();render();break;
 case 'qsz':{const k=t.dataset.k,mx=k==='qs'?2.4:2;S.set[k]=Math.round(Math.min(mx,Math.max(0.8,(S.set[k]||1)+(+t.dataset.d)))*10)/10;save();applySizes();const v=$('#'+k+'v');if(v)v.textContent=Math.round(S.set[k]*100)+'%';const inp=$('#'+k);if(inp)inp.value=S.set[k];break}
 case 'qset':S.set[t.dataset.k]=!S.set[t.dataset.k];save();render();break;

@@ -63,6 +63,10 @@ def whole(folder, base, read, missing=()):
             open(out, 'w').write('TIMING_LOAD(%d,%d,%s);' % (read, n, json.dumps([[a['ayah'], a['start_time'] / 1000, a['end_time'] / 1000] for a in d])))
         except Exception as e: print('   timing', folder, n, e)
 
+def duruqi():
+    print('  Muhammad Mahmoud Al-Duruqi (Qalun)...')
+    pool([('https://archive.org/download/mohammed-mahmoud-al-darrouqi/%s.mp3' % f, 'audio/duruqi/%s.mp3' % f) for f in ('008', '012')], 2)
+
 def achoura_midad():
     print('  Ibn Achoura (midad.com)...')
     names = {'الفاتحة':1,'الإسراء':17,'الأحزاب':33,'ص':38,'الأحقاف':46,'محمد':47,'الحجرات':49,'المجادلة':58,'الحشر':59,'الممتحنة':60,'الصف':61,'التغابن':64,'الملك':67,'القلم':68,'الحاقة':69,'المعارج':70,'نوح':71,'الأعلى':87,'الغاشية':88,'الفجر':89,'البلد':90,'الشمس':91,'الليل':92,'الضحى':93,'الشرح':94,'التين':95,'العلق':96,'القدر':97,'البينة':98,'الزلزلة':99,'العاديات':100,'القارعة':101,'التكاثر':102,'العصر':103,'الهمزة':104,'الفيل':105,'قريش':106,'الماعون':107,'الكوثر':108,'الكافرون':109,'النصر':110,'المسد':111,'الإخلاص':112,'الفلق':113,'الناس':114}
@@ -82,7 +86,7 @@ def achoura_midad():
 
 if __name__ == '__main__':
     os.chdir(os.path.dirname(os.path.abspath(__file__)) + '/..')
-    what = sys.argv[1:] or ['duas', 'ruqyah', 'reciters', 'achoura']
+    what = sys.argv[1:] or ['duas', 'ruqyah', 'reciters', 'achoura', 'duruqi']
     if 'duas' in what: duas()
     if 'ruqyah' in what: ruqyah()
     if 'reciters' in what:
@@ -90,4 +94,5 @@ if __name__ == '__main__':
         whole('minshawi', 'https://cdn.mp3quran.net/audio/muhammad-minshawi/r1/', 112)
         whole('badr-turki', 'https://cdn.mp3quran.net/audio/badr-turki/r1/', 0)
     if 'achoura' in what: achoura_midad()
+    if 'duruqi' in what: duruqi()
     print('  Extras done.')
