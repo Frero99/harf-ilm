@@ -22,8 +22,8 @@ echo "  2/4  The full Quran text (114 surahs)..."
 bash scripts/fetch-quran.sh || bash scripts/fetch-quran.sh
 
 echo "  3/4  Recitations"
-RECITERS=(Abdurrahmaan_As-Sudais_192kbps MaherAlMuaiqly128kbps Yasser_Ad-Dussary_128kbps Abdullaah_3awwaad_Al-Juhaynee_128kbps Saood_ash-Shuraym_128kbps Salah_Al_Budair_128kbps Hudhaify_128kbps Muhammad_Ayyoub_128kbps Alafasy_128kbps Nasser_Alqatami_128kbps Ghamadi_40kbps)
-NAMES=("Abdur-Rahman As-Sudais" "Maher Al-Muaiqly" "Yasser Ad-Dossari" "Abdullah Al-Juhany" "Saud Ash-Shuraim" "Salah Al-Budair" "Ali Al-Hudhaify" "Muhammad Ayyub" "Mishary Alafasy" "Nasser Al-Qatami" "Saad Al-Ghamdi")
+RECITERS=(Abdurrahmaan_As-Sudais_192kbps MaherAlMuaiqly128kbps Yasser_Ad-Dussary_128kbps Abdullaah_3awwaad_Al-Juhaynee_128kbps Saood_ash-Shuraym_128kbps Salah_Al_Budair_128kbps Hudhaify_128kbps Muhammad_Ayyoub_128kbps Alafasy_128kbps Nasser_Alqatami_128kbps Ghamadi_40kbps Abdul_Basit_Murattal_192kbps Abdul_Basit_Mujawwad_128kbps Husary_128kbps Husary_128kbps_Mujawwad Husary_Muallim_128kbps Minshawy_Mujawwad_192kbps Hani_Rifai_192kbps Abu_Bakr_Ash-Shaatree_128kbps khalefa_al_tunaiji_64kbps Mohammad_al_Tablaway_128kbps)
+NAMES=("Abdur-Rahman As-Sudais" "Maher Al-Muaiqly" "Yasser Ad-Dossari" "Abdullah Al-Juhany" "Saud Ash-Shuraim" "Salah Al-Budair" "Ali Al-Hudhaify" "Muhammad Ayyub" "Mishary Alafasy" "Nasser Al-Qatami" "Saad Al-Ghamdi" "Abdul Basit (Murattal)" "Abdul Basit (Mujawwad)" "Al-Husary (Murattal)" "Al-Husary (Mujawwad)" "Al-Husary (Muallim)" "Al-Minshawi (Mujawwad)" "Hani Ar-Rifai" "Abu Bakr Ash-Shatri" "Khalifa Al-Tunaiji" "Muhammad At-Tablawi")
 AYAT=(7 286 200 176 120 165 206 75 129 109 123 111 43 52 99 128 111 110 98 135 112 78 118 64 77 227 93 88 69 60 34 30 73 54 45 83 182 88 75 85 54 53 89 59 37 35 38 29 18 45 60 49 62 55 78 96 29 22 24 13 14 11 11 18 12 12 30 52 52 44 28 28 20 56 40 31 50 40 46 42 29 19 36 25 22 17 19 26 30 20 15 21 11 8 8 19 5 8 8 11 11 8 3 9 5 4 7 3 6 3 5 4 5 6)
 PICKS="$HARFORA_FULL"
 if [ -z "$PICKS" ]; then

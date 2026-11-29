@@ -94,16 +94,35 @@ def adhans():
     print('  Adhan recordings...')
     pool([('https://archive.org/download/' + urllib.parse.quote(a), 'audio/adhan/' + a.replace('/', '-').replace(' ', '_')) for a in ADHANS], 4)
 
+def tafsir():
+    print('  Tafsir: Ibn Kathir (English, abridged) and al-Muyassar (Arabic)...')
+    for tid in (169, 16):
+        for n in range(1, 115):
+            out = 'data/tafsir/%d/%03d.js' % (tid, n)
+            if os.path.exists(out): continue
+            m, page = {}, 1
+            try:
+                while page:
+                    j = json.loads(get('https://api.quran.com/api/v4/tafsirs/%d/by_chapter/%d?per_page=50&page=%d' % (tid, n, page), False))
+                    for t in j.get('tafsirs', []): m[int(t['verse_key'].split(':')[1])] = t.get('text') or ''
+                    page = (j.get('pagination') or {}).get('next_page')
+                os.makedirs(os.path.dirname(out), exist_ok=True)
+                open(out, 'w', encoding='utf-8').write('TAFSIR_LOAD(%d,%d,%s);' % (tid, n, json.dumps(m, ensure_ascii=False)))
+            except Exception as e: print('   tafsir', tid, n, e)
+
 if __name__ == '__main__':
     os.chdir(os.path.dirname(os.path.abspath(__file__)) + '/..')
-    what = sys.argv[1:] or ['duas', 'ruqyah', 'reciters', 'achoura', 'duruqi', 'adhan']
+    what = sys.argv[1:] or ['duas', 'ruqyah', 'reciters', 'achoura', 'duruqi', 'adhan', 'tafsir']
     if 'duas' in what: duas()
     if 'ruqyah' in what: ruqyah()
     if 'reciters' in what:
         whole('ahmad-ajmi', 'https://cdn.mp3quran.net/audio/ahmad-ajmi/r1/', 5)
         whole('minshawi', 'https://cdn.mp3quran.net/audio/muhammad-minshawi/r1/', 112)
         whole('badr-turki', 'https://cdn.mp3quran.net/audio/badr-turki/r1/', 0)
+        whole('ahmad-nufais', 'https://cdn.mp3quran.net/audio/ahmad-nufais/r1/', 259)
+        whole('mansour-salimi', 'https://cdn.mp3quran.net/audio/mansour-salimi/r1/', 245)
     if 'achoura' in what: achoura_midad()
     if 'duruqi' in what: duruqi()
     if 'adhan' in what: adhans()
+    if 'tafsir' in what: tafsir()
     print('  Extras done.')

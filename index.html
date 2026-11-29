@@ -275,7 +275,8 @@ summary{list-style:none}summary::-webkit-details-marker{display:none}
 .rw.bad{color:var(--badk);background:var(--bad);animation:shake .35s}
 .rw.miss{color:var(--badk);text-decoration:underline wavy;text-underline-offset:8px}
 .rw.cur{box-shadow:inset 0 -4px 0 var(--g2)}
-.rw.hint{color:var(--g2)}
+.rw.hint{color:var(--g2)}.rw.fix{box-shadow:inset 0 0 0 2px var(--badk);border-radius:12px}
+.tafs{margin:8px 0 4px;padding:12px 14px;border-radius:16px;background:rgba(127,127,127,.07);border:1px solid var(--line)}.tftext{line-height:1.75}.tftext.ar{font-size:19px;font-family:var(--fa)}.tftext h3,.tftext h4{margin:12px 0 6px;font-size:17px}
 .hzw{display:flex;flex-wrap:wrap;gap:6px 4px;direction:rtl;justify-content:center;margin:8px 0}.tlcard{border-color:var(--g2)}.tlcard.repeat,.tlcard.join{box-shadow:0 0 0 2px var(--g2) inset}
 .dif{background:rgba(214,158,46,.35);border-radius:6px;padding:0 3px}
 .msopt{display:block;width:100%;text-align:right;margin:8px 0;padding:10px 12px;border-radius:14px;border:1px solid var(--line);background:rgba(127,127,127,.06);color:inherit;font:inherit;cursor:pointer}.msopt .qr{display:block;font-size:calc(24px * var(--qs,1));line-height:1.9}.msopt small{display:block;text-align:left;opacity:.8}
@@ -699,7 +700,19 @@ const RECITERS=[
 {f:'duruqi',name:'Muhammad Mahmoud Al-Duruqi · Qālūn',h:0,t:'s',src:'https://archive.org/download/mohammed-mahmoud-al-darrouqi/',map:{8:'008',12:'012'},local:{},note:'Shaykh Muhammad Mahmoud al-Duruqi leads Qiyām at Masjid Mawlay Muhammad in Tripoli, Libya, and recites in the Qālūn \u02bfan Nāfi\u02bf narration, so some words differ from the Hafs text shown. Only two complete surahs of his are published as audio files so far (Al-Anfāl and Yūsuf); his other recitations are videos, so he appears only on those two surahs. Exact āyah timings aren\u2019t published, so the highlight follows an estimate.'},
 {f:'Alafasy_128kbps',name:'Mishary Alafasy',h:0,ea:1,ms:{src:MS+'mishary-alafasy/r1/',read:123}},
 {f:'Nasser_Alqatami_128kbps',name:'Nasser Al-Qatami',h:0,ea:1,ms:{src:MS+'nasser-qatami/r1/',read:86}},
-{f:'Ghamadi_40kbps',name:'Saad Al-Ghamdi',h:0,ea:1,ms:{src:MS+'saad-ghamdi/r1/',read:30}}];
+{f:'Ghamadi_40kbps',name:'Saad Al-Ghamdi',h:0,ea:1,ms:{src:MS+'saad-ghamdi/r1/',read:30}},
+{f:'Abdul_Basit_Murattal_192kbps',name:'Abdul Basit Abdus-Samad · Murattal',h:0,ea:1,ms:{src:MS+'abdulbasit-abdulsamad/r3/',read:53}},
+{f:'Abdul_Basit_Mujawwad_128kbps',name:'Abdul Basit Abdus-Samad · Mujawwad',h:0,ea:1,ms:{src:MS+'abdulbasit-abdulsamad/r1/',read:51}},
+{f:'Husary_128kbps',name:'Mahmoud Khalil Al-Husary · Murattal',h:0,ea:1,ms:{src:MS+'mahmoud-husary/r1/',read:118}},
+{f:'Husary_128kbps_Mujawwad',name:'Mahmoud Khalil Al-Husary · Mujawwad',h:0,ea:1,ms:{src:MS+'mahmoud-husary/r2/',read:119}},
+{f:'Husary_Muallim_128kbps',name:'Mahmoud Khalil Al-Husary · Muʿallim (teaching, with a child repeating)',h:0,ea:1},
+{f:'Minshawy_Mujawwad_192kbps',name:'Muhammad Siddiq Al-Minshawi · Mujawwad',h:0,ea:1},
+{f:'Hani_Rifai_192kbps',name:'Hani Ar-Rifai',h:0,ea:1,ms:{src:MS+'hani-rifai/r1/',read:89}},
+{f:'Abu_Bakr_Ash-Shaatree_128kbps',name:'Abu Bakr Ash-Shatri',h:0,ea:1,ms:{src:MS+'abubakr-shatri/r1/',read:4}},
+{f:'khalefa_al_tunaiji_64kbps',name:'Khalifa Al-Tunaiji',h:0,ea:1,ms:{src:MS+'khalifa-tunaiji/r1/',read:24}},
+{f:'Mohammad_al_Tablaway_128kbps',name:'Muhammad At-Tablawi',h:0,ea:1,ms:{src:MS+'muhammad-tablawi/r1/',read:106}},
+{f:'ahmad-nufais',name:'Ahmad An-Nufais',h:0,t:'s',src:MS+'ahmad-nufais/r1/',read:259},
+{f:'mansour-salimi',name:'Mansour As-Salimi',h:0,t:'s',src:MS+'mansour-salimi/r1/',read:245}];
 const IS_FILE=location.protocol==='file:';
 RECITERS.forEach(r=>{if(r.ms&&!IS_FILE){r.src=r.ms.src;r.read=r.ms.read}});
 const isS=r=>r.t==='s'||(!!r.ms&&!IS_FILE);
@@ -1069,6 +1082,8 @@ for(let h=0;h<heard.length&&p<exp.length;h++){const w=heard[h];
  if(h+1<heard.length&&same(heard[h+1],exp[p]))continue;
  res[p]={s:'bad',heard:w};p++}
 return{res,p}}
+/* the browser offers several guesses for each phrase: keep the one closest to the āyāt being recited */
+function pickAlt(r,prefix,exp){let best=r[0].transcript,bs=-1e9;for(let k=0;k<r.length;k++){const t=r[k].transcript;let h=norm(prefix+' '+t).split(' ').filter(Boolean);h=stripOpeners(h,exp[0]);const {res}=align(exp,h);const sc=res.filter(x=>x&&x.s==='ok').length*2-res.filter(x=>x&&x.s!=='ok').length;if(sc>bs){bs=sc;best=t}}return best}
 const OPENERS=[norm('أعوذ بالله من الشيطان الرجيم').split(' '),norm('بسم الله الرحمن الرحيم').split(' ')];
 function stripOpeners(h,exp0){for(const seq of OPENERS){if(seq[0]===exp0)continue;let k=0;while(k<seq.length&&k<h.length&&same(h[k],seq[k]))k++;if(k&&(k===seq.length||k===h.length))h=h.slice(k)}return h}
 
@@ -1213,10 +1228,31 @@ if(n){const boxes=[0,0,0,0,0,0,0];learned().forEach(k=>boxes[S.srs[k].b]++);cons
 h+=`<div class="card"><h2>Memory strength</h2>${boxes.map((c,i)=>`<div class="row"><span>${names[i]}</span><span style="flex:1;max-width:55%;height:12px;background:var(--line);border-radius:99px;overflow:hidden"><i style="display:block;height:100%;width:${n?c/n*100:0}%;background:${i>4?'var(--gold)':'var(--em2)'}"></i></span><b>${c}</b></div>`).join('')}</div>`}
 return h}
 
+/* ---------------- tafsīr (quran.com API; offline copies from "Set up offline") ---------------- */
+const TAFS=[[169,'Ibn Kathīr (abridged) · English','en'],[817,'Tazkirul Quran (Wahiduddin Khan) · English','en'],[168,'Maʿāriful Qurʾān (Mufti Shafi) · English','en'],
+ [16,'at-Tafsīr al-Muyassar · Arabic (short and simple)','ar'],[91,'Tafsīr as-Saʿdī · Arabic','ar'],[14,'Tafsīr Ibn Kathīr · Arabic','ar'],[93,'at-Tafsīr al-Wasīṭ (Ṭanṭāwī) · Arabic','ar'],
+ [94,'Tafsīr al-Baghawī · Arabic','ar'],[90,'Tafsīr al-Qurṭubī · Arabic','ar'],[15,'Tafsīr aṭ-Ṭabarī · Arabic','ar']];
+const TFC={};const TFLOCAL={};window.TAFSIR_LOAD=(id,n,map)=>{TFLOCAL[id+':'+n]=map};
+const tafId=()=>S.set.tafsir||169;
+/* keep only plain structure from the API's HTML: headings, paragraphs, emphasis, lists */
+function tafClean(html){try{const d=new DOMParser().parseFromString('<div>'+String(html||'')+'</div>','text/html');const OK=new Set(['P','H1','H2','H3','H4','B','STRONG','I','EM','BR','UL','OL','LI','BLOCKQUOTE','SPAN','DIV','SUP']);
+ const walk=n=>[...n.childNodes].map(c=>{if(c.nodeType===3)return esc(c.textContent);if(c.nodeType!==1)return '';const t=c.tagName;if(t==='SCRIPT'||t==='STYLE'||t==='IFRAME'||t==='OBJECT')return '';const inner=walk(c);if(!OK.has(t))return inner;if(t==='SPAN'||t==='DIV')return inner;if(t==='SUP')return '';const tag=t==='H1'||t==='H2'?'h3':t==='H3'||t==='H4'?'h4':t.toLowerCase();return tag==='br'?'<br>':`<${tag}>${inner}</${tag}>`}).join('');
+ return walk(d.body.firstChild)}catch(e){return esc(String(html||'').replace(/<[^>]+>/g,' '))}}
+function tafLocal(id,n){return new Promise(res=>{const k=id+':'+n;if(TFLOCAL[k])return res(TFLOCAL[k]);if(!IS_FILE)return res(null);const sc=document.createElement('script');sc.src=`data/tafsir/${id}/${p3(n)}.js`;sc.onload=()=>res(TFLOCAL[k]||null);sc.onerror=()=>res(null);document.head.append(sc)})}
+async function tafGet(id,n,a){const key=`${id}:${n}:${a}`;if(TFC[key])return TFC[key];
+ const loc=await tafLocal(id,n);if(loc){let k=a;while(k>1&&!loc[k])k--;const t=loc[k]||'';const from=k;let to=a;while(to<META[n-1].ay&&loc[to+1]==='')to++;return TFC[key]={html:tafClean(t),from,to}}
+ const r=await fetch(`https://api.quran.com/api/v4/tafsirs/${id}/by_ayah/${n}:${a}`);if(!r.ok)throw new Error('http');const j=await r.json();const t=j.tafsir||{};
+ const ks=Object.keys(t.verses||{}).map(x=>+x.split(':')[1]).filter(Boolean).sort((x,y)=>x-y);return TFC[key]={html:tafClean(t.text),from:ks[0]||a,to:ks[ks.length-1]||a}}
+async function tafOpen(ai){const box=document.getElementById('tf-'+ai);if(!box)return;const n=S.surah,a=ai+1,id=tafId();const T=TAFS.find(x=>x[0]===id)||TAFS[0];
+ box.hidden=false;box.innerHTML=`<div class="row" style="padding-top:0"><label for="tfsel-${ai}" class="small">Tafsīr</label><select id="tfsel-${ai}" class="tfsel" data-a="${ai}">${TAFS.map(([k,l])=>`<option value="${k}" ${k===id?'selected':''}>${esc(l)}</option>`).join('')}</select></div><div class="tftext muted">Loading…</div>`;
+ try{const r=await tafGet(id,n,a);if(box.hidden)return;const tx=box.querySelector('.tftext');tx.className='tftext'+(T[2]==='ar'?' ar':'');tx.dir=T[2]==='ar'?'rtl':'ltr';tx.lang=T[2];
+  tx.innerHTML=(r.to>r.from?`<p class="small" style="color:var(--g2)">This explanation covers āyāt ${r.from}–${r.to}.</p>`:'')+(r.html.trim()?r.html:'<p class="muted">This tafsīr has no separate note for this āyah. Try another tafsīr above.</p>')+`<p class="small muted" style="margin-top:10px">Source: ${esc(T[1].split(' · ')[0])}, via quran.com.</p><button class="btn ghost" data-act="tfclose" data-a="${ai}">Close tafsīr</button>`}
+ catch(e){const tx=box.querySelector('.tftext');if(tx)tx.innerHTML='Tafsīr needs the internet (or run “Set up offline” for Ibn Kathīr and al-Muyassar offline).'}}
+
 function ayahHtml(words,ai,label,tl,key){const st=S.set;
 return `<div class="ayah" id="ay-${key}"><div class="words" lang="ar">${words.map((w,wi)=>`<button class="qw" data-act="qw" data-a="${ai}" data-w="${wi}"><span class="qr">${st.tj?wordView(words,wi).h:esc(w.ar)}</span>${st.gloss?`<small>${esc(w.en)}</small>`:''}</button>`).join('')}${label?`<span class="anum">﴿${toAr(label)}﴾</span>`:''}</div>
 ${st.qtr?`<p class="atr">${words.map((w,wi)=>st.tj?colorTr(w.tr,wordView(words,wi).cls):esc(w.tr)).join(' ')}</p>`:''}${st.qtl&&tl?`<p class="atl">${label?`<b>${label}.</b> `:''}${esc(tl)}</p>`:''}
-${ai>=0?`<div class="aact"><button class="btn ghost" data-act="qfrom" data-a="${ai}" aria-label="Play from āyah ${ai+1}">${I2.play.replace('<svg','<svg width="18" height="18"')} From here</button><button class="btn ghost" data-act="qa" data-a="${ai}" aria-label="Play only āyah ${ai+1}">${I2.loop.replace('<svg','<svg width="18" height="18"')} Just this</button><button class="btn ghost ${isBm(S.surah,ai+1)?'on':''}" data-act="qbm" data-a="${ai}" aria-label="${isBm(S.surah,ai+1)?'Remove bookmark':'Bookmark āyah '+(ai+1)}" aria-pressed="${isBm(S.surah,ai+1)}">${isBm(S.surah,ai+1)?I2.bmf.replace('<svg','<svg width="18" height="18"'):I2.bm.replace('<svg','<svg width="18" height="18"')}</button><button class="btn ghost" data-act="qadd" data-a="${ai}" aria-label="Add āyah ${ai+1} onwards to a playlist">${I2.plus.replace('<svg','<svg width="18" height="18"')}</button></div>`:''}</div>`}
+${ai>=0?`<div class="aact"><button class="btn ghost" data-act="qfrom" data-a="${ai}" aria-label="Play from āyah ${ai+1}">${I2.play.replace('<svg','<svg width="18" height="18"')} From here</button><button class="btn ghost" data-act="qa" data-a="${ai}" aria-label="Play only āyah ${ai+1}">${I2.loop.replace('<svg','<svg width="18" height="18"')} Just this</button><button class="btn ghost ${isBm(S.surah,ai+1)?'on':''}" data-act="qbm" data-a="${ai}" aria-label="${isBm(S.surah,ai+1)?'Remove bookmark':'Bookmark āyah '+(ai+1)}" aria-pressed="${isBm(S.surah,ai+1)}">${isBm(S.surah,ai+1)?I2.bmf.replace('<svg','<svg width="18" height="18"'):I2.bm.replace('<svg','<svg width="18" height="18"')}</button><button class="btn ghost" data-act="qadd" data-a="${ai}" aria-label="Add āyah ${ai+1} onwards to a playlist">${I2.plus.replace('<svg','<svg width="18" height="18"')}</button><button class="btn ghost" data-act="qtaf" data-a="${ai}" aria-label="Tafsīr of āyah ${ai+1}">Tafsīr</button></div><div class="tafs" id="tf-${ai}" hidden></div>`:''}</div>`}
 function surahRows(q){q=(q||'').trim().toLowerCase();const plain=x=>x.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[ʿʾ'\-\s]/g,'').toLowerCase();const pq=plain(q);
 const list=META.filter(m=>!q||String(m.n)===q||plain(m.name).includes(pq)||m.en.toLowerCase().includes(q)||m.ar.includes(q));
 return list.length?list.map(m=>`<div class="srwrap"><button class="srow" data-act="sopen" data-n="${m.n}"><span class="snum">${m.n}</span><span class="sname"><b>${esc(m.name)}</b><small>${esc(m.en)} · ${m.ay} āyāt${S.rec[m.n]!=null?` · recited ${S.rec[m.n]}%`:''}</small></span><span class="qr sar" lang="ar">${m.ar}</span></button>${ib('padd',I2.plus,'Add '+esc(m.name)+' to a playlist',`data-n="${m.n}" data-a="1" data-n2="${m.n}" data-a2="${m.ay}"`)}</div>`).join(''):'<p class="muted" style="text-align:center">No surah found.</p>'}
@@ -1453,7 +1489,7 @@ if(!surahNow(n))return `<div class="card"><h2>Recite with correction</h2>${sel}<
 if(!RS||RS.n!==n||(QCACHE[n]&&RS.s!==QCACHE[n]&&!RS.listening))reciteInit(n);const s=RS.s;
 let h=`<div class="card" style="padding-bottom:10px"><h2>Recite with correction</h2><p class="muted small">Tap the mic and recite out loud. Correct words turn green, wrong words red (with what it heard), and skipped words get a red underline. Tap any word to start from there. It checks your <b>words</b>, not tajwīd rules like madd or ghunnah, so recite to a teacher for those.</p>
 ${sel}
-<div class="row"><span>Mode</span><div class="seg"><button data-act="rmode" data-m="check" aria-pressed="${RS.mode==='check'}">Check</button><button data-act="rmode" data-m="hide" aria-pressed="${RS.mode==='hide'}">Memorize (hidden)</button></div></div></div>
+<div class="row"><span>Stop at each mistake<br><span class="muted small">Don’t move on until the word is right</span></span><button class="switch" role="switch" data-act="strict" aria-checked="${!!S.set.strict}" aria-label="Stop at each mistake"></button></div><div class="row"><span>Mode</span><div class="seg"><button data-act="rmode" data-m="check" aria-pressed="${RS.mode==='check'}">Check</button><button data-act="rmode" data-m="hide" aria-pressed="${RS.mode==='hide'}">Memorize (hidden)</button></div></div></div>
 <h2 class="ar qr" lang="ar" style="text-align:center;font-size:36px;margin:10px 0 0">سورة ${m.ar}</h2><p class="muted" style="text-align:center;margin:0">${m.n}. ${esc(m.name)} · ${esc(m.en)}</p><div id="rsum"></div>`;
 let i=0;s.ayat.forEach((a,ai)=>{h+=`<div class="ayah"><div class="words" lang="ar">${a.map(w=>`<button class="rw" id="rw${i}" data-act="rstart" data-i="${i++}" aria-label="Start from here"><span class="qr">${w.ar}</span><small></small></button>`).join('')}<span class="anum">﴿${toAr(ai+1)}﴾</span></div></div>`});
 h+=`<div class="rbar" id="rbar"></div>`;return h}
@@ -1464,13 +1500,15 @@ if(RS.finished)return['Done, mā shāʾa llāh!','See your result above.'];
 const nx=RS.words[RS.start+RS.p];if(RS.listening)return['Listening…',''];
 return['Tap the mic and start reciting',RS.start?`Starting from: ${RS.words[RS.start].ar}`:'Starting from the first āyah'];}
 function updRecite(){if(!RS||S.tab!=='recite'||!$('#rbar'))return;RS.words.forEach((w,i)=>{const el=document.getElementById('rw'+i);if(!el)return;const r=i>=RS.start?RS.res[i-RS.start]:null;const st=i<RS.start?'before':(r?r.s:'');
-let c='rw '+st;if(i===RS.start+RS.p&&!RS.finished)c+=' cur';if(RS.mode==='hide'&&!st)c+=RS.hints.has(i)?' hint':' hid';el.className=c;el.querySelector('small').textContent=r&&r.s==='bad'?r.heard:''});
+let c='rw '+st;if(i===RS.start+RS.p&&!RS.finished)c+=' cur';if(RS.mode==='hide'&&!st)c+=RS.hints.has(i)?' hint':' hid';if(i===RS.fix&&!st)c+=' fix';el.className=c;el.querySelector('small').textContent=r&&r.s==='bad'?r.heard:''});
 const [a,b]=recStatus();const live=(RS.final+' '+RS.interim).trim().split(/\s+/).slice(-8).join(' ');
 $('#rbar').innerHTML=`<button class="mic ${RS.listening?'on':''}" data-act="rmic" aria-label="${RS.listening?'Stop':'Start'} reciting" ${SR?'':'disabled'}>${IC.mic}</button><div class="rstat"><b>${esc(a)}</b><div class="small muted">${esc(b)}</div><div class="ar" lang="ar">${esc(RS.listening?live:'')}</div></div><div class="seg">${RS.mode==='hide'&&!RS.finished?'<button data-act="rhint">Hint</button>':''}<button data-act="rreset">Restart</button></div>`}
-function recompute(){let heard=norm(RS.final+' '+RS.interim).split(' ').filter(Boolean);const exp=RS.words.slice(RS.start).map(w=>w.n);heard=stripOpeners(heard,exp[0]);const {res,p}=align(exp,heard);RS.res=res;RS.p=p;updRecite();if(p>=exp.length&&!RS.finished)finishRecite()}
+function recompute(){let heard=norm(RS.final+' '+RS.interim).split(' ').filter(Boolean);const exp=RS.words.slice(RS.start).map(w=>w.n);heard=stripOpeners(heard,exp[0]);const {res,p}=align(exp,heard);RS.res=res;RS.p=p;
+ if(S.set.strict){const e=res.findIndex((x,k)=>k<p&&x&&x.s!=='ok');if(e>=0){const w=RS.start+e;recStop();RS.fix=w;RS.start=w;RS.final='';RS.interim='';RS.res=[];RS.p=0;SND.bad();updRecite();const el=document.getElementById('rw'+w);if(el){el.classList.add('hint');el.scrollIntoView({block:'center',behavior:'smooth'})}toast('Fix this word','Recite again from the highlighted word. Tap the mic.',IC.mic);return}}
+ updRecite();if(p>=exp.length&&!RS.finished)finishRecite()}
 function recStart(){if(!SR)return;if(RS.finished){const m=RS.mode;reciteInit(RS.n);RS.mode=m;render()}if(synth)synth.cancel();
-let r;try{r=new SR()}catch(x){RS.msg='blocked';updRecite();return}r.lang='ar-SA';r.continuous=true;r.interimResults=true;r.maxAlternatives=1;RS.rec=r;RS.listening=true;RS.msg='';
-r.onresult=e=>{let it='';for(let i=e.resultIndex;i<e.results.length;i++){const t=e.results[i][0].transcript;if(e.results[i].isFinal)RS.final+=' '+t;else it+=' '+t}RS.interim=it;recompute()};
+let r;try{r=new SR()}catch(x){RS.msg='blocked';updRecite();return}r.lang='ar-SA';r.continuous=true;r.interimResults=true;r.maxAlternatives=5;RS.rec=r;const EXP=RS.words.slice(RS.start).map(w=>w.n);RS.listening=true;RS.msg='';
+r.onresult=e=>{let it='';for(let i=e.resultIndex;i<e.results.length;i++){const t=pickAlt(e.results[i],RS.final+' '+it,EXP);if(e.results[i].isFinal)RS.final+=' '+t;else it+=' '+t}RS.interim=it;recompute()};
 r.onerror=e=>{if(['not-allowed','service-not-allowed','audio-capture'].includes(e.error)){RS.listening=false;RS.msg='blocked'}else if(e.error==='network'){RS.listening=false;RS.msg='network'}updRecite()};
 r.onend=()=>{if(RS.rec!==r)return;if(RS.interim){RS.final+=' '+RS.interim;RS.interim=''}if(RS.listening&&!RS.finished){try{r.start();return}catch(x){RS.listening=false}}updRecite()};
 try{r.start()}catch(x){RS.listening=false;RS.msg='blocked'}updRecite()}
@@ -1701,8 +1739,8 @@ const ayWords=(n,a)=>{const s=QCACHE[n];return s&&s.ayat[a-1]?s.ayat[a-1].map(HZ
 const HZ={rec:null,on:false,exp:[],words:[],final:'',interim:'',res:[],p:0,done:null,msg:'',hide:false};
 function hzListen(words,onDone,hide){hzStop();HZ.words=words;HZ.exp=words.map(w=>w.n);HZ.final='';HZ.interim='';HZ.res=[];HZ.p=0;HZ.done=onDone;HZ.msg='';HZ.hide=!!hide;
  if(!SR){HZ.msg='nosr';hzUI();return}if(synth)synth.cancel();if(PL.playing)plStop();
- let r;try{r=new SR()}catch(x){HZ.msg='blocked';hzUI();return}r.lang='ar-SA';r.continuous=true;r.interimResults=true;r.maxAlternatives=1;HZ.rec=r;HZ.on=true;
- r.onresult=e=>{let it='';for(let i=e.resultIndex;i<e.results.length;i++){const t=e.results[i][0].transcript;if(e.results[i].isFinal)HZ.final+=' '+t;else it+=' '+t}HZ.interim=it;hzCompute()};
+ let r;try{r=new SR()}catch(x){HZ.msg='blocked';hzUI();return}r.lang='ar-SA';r.continuous=true;r.interimResults=true;r.maxAlternatives=5;HZ.rec=r;HZ.on=true;
+ r.onresult=e=>{let it='';for(let i=e.resultIndex;i<e.results.length;i++){const t=pickAlt(e.results[i],HZ.final+' '+it,HZ.exp);if(e.results[i].isFinal)HZ.final+=' '+t;else it+=' '+t}HZ.interim=it;hzCompute()};
  r.onerror=e=>{if(['not-allowed','service-not-allowed','audio-capture'].includes(e.error)){HZ.on=false;HZ.msg='blocked'}else if(e.error==='network'){HZ.on=false;HZ.msg='network'}hzUI()};
  r.onend=()=>{if(HZ.rec!==r)return;if(HZ.interim){HZ.final+=' '+HZ.interim;HZ.interim=''}if(HZ.on){try{r.start();return}catch(x){HZ.on=false}}hzUI()};
  try{r.start()}catch(x){HZ.on=false;HZ.msg='blocked'}hzUI()}
@@ -1770,7 +1808,7 @@ function vWeak(){const H=hzS();const keys=Object.keys(H);const due=hzDue();
  const weak=keys.filter(k=>H[k].m).sort((x,y)=>(H[y].m-H[y].b)-(H[x].m-H[x].b)).slice(0,12);
  let h=`<div class="card"><h2>Weak āyāt</h2><p class="muted small">Every āyah you get wrong in Check or Repeat after the imam lands here. Wrong ones come back the same day, right ones after 1, 3, 7, 16, 35 then 90 days, so your memorisation stays strong without re-reading everything.</p>
  <div class="stats"><div class="stat"><b>${due.length}</b>due now</div><div class="stat"><b>${keys.length}</b>āyāt tracked</div><div class="stat"><b>${keys.filter(k=>H[k].b>=4).length}</b>strong</div></div>
- <div class="confirm">${due.length?`<button class="btn gold" data-act="wkstart">Review ${due.length} ${due.length>1?'āyāt':'āyah'}</button>`:'<p class="small" style="color:var(--g2)">Nothing due right now.</p>'}</div></div>`;
+ <div class="confirm"><button class="btn ghost" data-act="wkrand">Test me: 5 random āyāt</button></div><p class="muted small">Random test picks from the surahs you’ve added or practised, starting anywhere, like a teacher testing you.</p><div class="confirm">${due.length?`<button class="btn gold" data-act="wkstart">Review ${due.length} ${due.length>1?'āyāt':'āyah'}</button>`:'<p class="small" style="color:var(--g2)">Nothing due right now.</p>'}</div></div>`;
  if(weak.length)h+=`<div class="card"><h2>Hardest for you</h2>${weak.map(k=>{const {n,a}=hzKey(k);return `<div class="prow"><button class="pmain" data-act="wkone" data-k="${k}"><b>${esc(ayLabel(n,a))}</b><small>${H[k].m} mistake${H[k].m>1?'s':''} · ${H[k].ok||0} correct</small></button>${ib('wkone',I2.play,'Practise '+ayLabel(n,a),`data-k="${k}"`)}</div>`}).join('')}</div>`;
  h+=`<div class="card"><h2>Add a surah you’ve memorised</h2><p class="muted small">Puts all its āyāt in your review, starting today.</p>${rvSurahSel('wksel')}<div class="confirm"><button class="btn ghost" data-act="wkadd">Add Sūrat ${esc(sName(S.surah))}</button></div></div>`;return h}
 /* 3. Similar verses (mutashābihāt) */
@@ -1986,6 +2024,10 @@ case 'mspick':{if(MQ.pick!=null)break;MQ.pick=+t.dataset.i;const ok=MQ.opts[MQ.p
 case 'msnext':hzStop();if(MSQ.length)msAsk(MSQ.shift());else{MQ.k=null;MQ.opts=null;toast('Quiz done','You went through every look-alike in this surah.',IC.star);render()}break;
 case 'msend':hzStop();MQ.k=null;MQ.opts=null;MSQ=[];render();break;
 case 'msrecite':{MQ.rec=true;const {n,a}=hzKey(MQ.k);const y=scrollY;render();scrollTo(0,y);hzListen(ayWords(n,a),r=>{hzGrade(n,a,r.pass);save();toast(r.pass?'Correct':'Not quite',r.pass?'You recited the right version.':`${r.errs} mistake${r.errs>1?'s':''}. It’s added to your weak āyāt.`,IC.spk)},true);break}
+case 'qtaf':{const box=document.getElementById('tf-'+t.dataset.a);if(!box)break;if(box.hidden)tafOpen(+t.dataset.a);else box.hidden=true;break}
+case 'tfclose':{const box=document.getElementById('tf-'+t.dataset.a);if(box)box.hidden=true;break}
+case 'strict':S.set.strict=!S.set.strict;save();{const y=scrollY;render();scrollTo(0,y)}break;
+case 'wkrand':{const H=hzS();let pool=[...new Set(Object.keys(H).map(k=>+k.split(':')[0]))];if(!pool.length)pool=[S.surah];const q=[];for(let i=0;i<5;i++){const n=pool[Math.floor(Math.random()*pool.length)];const a=1+Math.floor(Math.random()*META[n-1].ay);q.push(n+':'+a)}W.q=q;wkStartItem();break}
 case 'resume':{const l=S.lastq;if(!l)break;S.surah=l.n;S.qlist=false;S.jump={n:l.n,a:l.a};save();render();plStart({n:l.n,a:l.a,rc:l.rc});break}
 case 'jopen':{const r=juzRange(+t.dataset.j);S.surah=r.n;S.qlist=false;S.jump={n:r.n,a:r.a};save();render();scrollTo(0,0);break}
 case 'jplay':{const r=juzRange(+t.dataset.j);S.surah=r.n;S.qlist=false;S.jump={n:r.n,a:r.a};save();render();plStart(r);break}
@@ -2056,7 +2098,7 @@ case 'reset':$('#resetbox').innerHTML='<p><b>Delete all XP, streak and progress?
 case 'reset2':{const set=S.set;S=JSON.parse(JSON.stringify(DEF));S.set=set;S.tab='learn';save();render();break}
 }});
 document.addEventListener('input',ev=>{if(ev.target.id==='prsearch'){clearTimeout(window.__prq);const v=ev.target.value;window.__prq=setTimeout(()=>citySearch(v.trim()),350);return}if(ev.target.classList&&ev.target.classList.contains('zk')){const p=prS();p.zk=p.zk||{};p.zk[ev.target.dataset.k]=ev.target.value;save();zakatCalc();return}if(ev.target.id==='mseek'){PL.seeking=true;const v=+ev.target.value;const tt=plTime();const c=$('#mcur');if(c)c.textContent=tt.by==='i'?'āyah '+(v+1):fmt(v);ev.target.style.setProperty('--p',(tt.dur?v/tt.dur*100:0)+'%');return}if(ev.target.id==='dsearch'){S.dq=ev.target.value;const l=$('#dlist');const list=duaIdx();if(l&&list)l.innerHTML=duaRows(list,S.dq.trim().toLowerCase(),DUA_TOP.map(id=>list.find(x=>x.id===id)).filter(Boolean),x=>`<div class="prow"><button class="pmain" data-act="duaopen" data-id="${x.id}"><b>${esc(x.t)}</b></button>${ib('duachap',I2.play,'Play '+esc(x.t),`data-id="${x.id}"`)}</div>`);return}if(ev.target.id==='qs'||ev.target.id==='ts'){const k=ev.target.id;S.set[k]=+ev.target.value;save();applySizes();const v=$('#'+k+'v');if(v)v.textContent=Math.round(S.set[k]*100)+'%';return}if(ev.target.id==='numin'){S.numv=ev.target.value;const o=$('#numout');if(o)o.innerHTML=numOut(numLab(ev.target.value));return}if(ev.target.id==='qsearch'){S.qq=ev.target.value;const l=$('#slist');if(l)l.innerHTML=surahRows(S.qq);return}if(ev.target.id==='rate'){S.set.rate=+ev.target.value;$('#ratev').textContent=S.set.rate.toFixed(2)+'×';save()}});
-document.addEventListener('change',ev=>{if(['tlsel','wksel','mssel'].includes(ev.target.id)){hzStop();taStop();S.surah=+ev.target.value;T.n=0;MQ.k=null;MQ.opts=null;save();render();return}if(ev.target.id==='tlfrom'){hzStop();taStop();T.i=+ev.target.value;T.from=T.i;T.phase='idle';render();return}if(ev.target.id==='tlrc'){S.set.tlrc=ev.target.value;save();return}if(ev.target.id==='prsound'){prS().sound=ev.target.value;save();return}if(ev.target.id==='prmeth'){prS().method=ev.target.value;save();render();return}if(ev.target.id==='mseek'){PL.seeking=false;plSeek(+ev.target.value);return}if(ev.target.id==='rfa'){S.rf=+ev.target.value;return}if(ev.target.id==='rta'){S.rt=+ev.target.value;return}if(ev.target.id==='rsel'){recStop();S.surah=+ev.target.value;save();RS=null;render();return}if(ev.target.id==='rcsel'){S.set.reciter=ev.target.value;save();const was=PL.playing;plStop();const y=scrollY;render();scrollTo(0,y);if(was){PL.mode='surah';plPlay(Math.max(PL.i,0))}return}if(ev.target.id==='voice'){S.set.voice=ev.target.value;save();speak('مَرْحَبًا')}});
+document.addEventListener('change',ev=>{if(ev.target.classList&&ev.target.classList.contains('tfsel')){S.set.tafsir=+ev.target.value;save();tafOpen(+ev.target.dataset.a);return}if(['tlsel','wksel','mssel'].includes(ev.target.id)){hzStop();taStop();S.surah=+ev.target.value;T.n=0;MQ.k=null;MQ.opts=null;save();render();return}if(ev.target.id==='tlfrom'){hzStop();taStop();T.i=+ev.target.value;T.from=T.i;T.phase='idle';render();return}if(ev.target.id==='tlrc'){S.set.tlrc=ev.target.value;save();return}if(ev.target.id==='prsound'){prS().sound=ev.target.value;save();return}if(ev.target.id==='prmeth'){prS().method=ev.target.value;save();render();return}if(ev.target.id==='mseek'){PL.seeking=false;plSeek(+ev.target.value);return}if(ev.target.id==='rfa'){S.rf=+ev.target.value;return}if(ev.target.id==='rta'){S.rt=+ev.target.value;return}if(ev.target.id==='rsel'){recStop();S.surah=+ev.target.value;save();RS=null;render();return}if(ev.target.id==='rcsel'){S.set.reciter=ev.target.value;save();const was=PL.playing;plStop();const y=scrollY;render();scrollTo(0,y);if(was){PL.mode='surah';plPlay(Math.max(PL.i,0))}return}if(ev.target.id==='voice'){S.set.voice=ev.target.value;save();speak('مَرْحَبًا')}});
 document.addEventListener('keydown',ev=>{if(!LS||$('#lesson').hidden)return;const e=LS.q[LS.i];
 if(ev.key==='Escape'){closeSheet();return}
 if(ev.key==='Enter'){ev.preventDefault();if(LS.finished)closeSheet();else if(LS.done||(e&&e.type==='teach'))next();else check();return}
