@@ -391,6 +391,21 @@ html[data-lay=d] .qmain{order:1;min-width:0}
 html[data-lay=d] .qmain .ayah{padding:22px 26px}
 html[data-lay=d] .unit,html[data-lay=d] #main>.card,html[data-lay=d] #main>.hero{max-width:1100px;margin-left:auto;margin-right:auto}
 html[data-lay=t] .qmain .ayah{padding:20px 22px}
+
+/* compact player that keeps one size (doesn't jump while it plays) */
+.mini{padding:5px 8px;border-radius:16px;gap:2px;width:min(560px,calc(100% - 20px));bottom:calc(max(8px,env(safe-area-inset-bottom)) + 68px)}
+.mini .ib{min-width:36px;height:36px;border-radius:12px}.mini .ib svg{width:18px;height:18px}.mini .pp{min-width:40px;height:40px}
+.mini .pinfo{min-height:36px;font-size:12px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mini .pinfo b{font-size:14px}
+.mprog{font-size:11px;gap:6px}.mprog span{min-width:38px}#mseek{height:16px}
+.mspd{min-width:42px;height:36px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.07);color:#fff;font:700 13px var(--fb,inherit);cursor:pointer;flex:none}
+.mini.small{width:auto;max-width:260px;left:auto;right:12px;transform:none;padding:5px 6px;border-radius:99px}
+.mini.small .mrow{gap:6px}.mexp{background:none;border:0;color:#fff;max-width:180px;text-align:start;cursor:pointer;padding:0 8px 0 2px;min-height:40px}.mexp b{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.hasmini .app{padding-bottom:170px}
+html[data-lay=d] .mini{bottom:12px;flex-direction:row;align-items:center;gap:10px;width:min(900px,calc(100% - 180px))}
+html[data-lay=d] .mini .mrow{flex:0 1 auto;min-width:0;max-width:52%}html[data-lay=d] .mini .mprog{flex:1;min-width:200px}
+html[data-lay=d] .mini.small{width:auto;left:auto;right:16px}
+html[data-lay=d] body.hasmini .app{padding-bottom:90px}
+body.hasmini.minismall .app{padding-bottom:120px}html[data-lay=d] body.hasmini.minismall .app{padding-bottom:70px}
 </style>
 </head>
 <body>
@@ -679,7 +694,7 @@ const legend=()=>`<div class="leg">${TJLEG.map(([k,n])=>`<span><i class="tjd-${k
 
 /* reciters. t:'s' = one file per surah (mp3quran.net etc.) with āyah timings; otherwise āyah-by-āyah files from everyayah.com */
 const ACHL={33:1,60:1,61:1,64:1,67:1,68:1,69:1,70:1,71:1,88:1,89:1,90:1,97:1,98:1,99:1,100:1,101:1,102:1,103:1,104:1,105:1,106:1,107:1,108:1,109:1,110:1,111:1,112:1,113:1,114:1};
-const ACHM={1:'001',12:'010',13:'013',14:'014',15:'015',16:'016',17:'017',18:'018',23:'023',25:'025',35:'035',36:'036',37:'037',44:'044',45:'045',46:'046',47:'047',48:'048',49:'049',50:'050',52:'052',53:'053',54:'054',55:'055',56:'056',57:'057',58:'058',59:'059',79:'079',80:'080',82:'082',87:'087',91:'091',92:'092',93:'093',94:'094',95:'095',96:'096'};
+const ACHM={1:'001',6:'006',12:'010',13:'013',14:'014',15:'015',16:'016',17:'017',18:'018',23:'023',25:'025',35:'035',36:'036',37:'037',44:'044',45:'045',46:'046',47:'047',48:'048',49:'049',50:'050',52:'052',53:'053',54:'054',55:'055',56:'056',57:'057',58:'058',59:'059',79:'079',80:'080',82:'082',87:'087',91:'091',92:'092',93:'093',94:'094',95:'095',96:'096'};
 const MS='https://cdn.mp3quran.net/audio/';
 /* ea: āyah-by-āyah files on everyayah.com (used for the downloaded Mac folder); ms: the same reciter as one file per surah with exact āyah timings on mp3quran.net (used online: gapless, with a timeline) */
 const RECITERS=[
@@ -694,10 +709,10 @@ const RECITERS=[
 {f:'Hudhaify_128kbps',name:'Ali Al-Hudhaify',h:1,ea:1,ms:{src:MS+'ali-hudhaifi/r1/',read:74}},
 {f:'Muhammad_Ayyoub_128kbps',name:'Muhammad Ayyub',h:1,ea:1,ms:{src:MS+'muhammad-ayyub/r1/',read:109}},
 {f:'ahmad-ajmi',name:'Ahmad Al-Ajmy',h:0,t:'s',src:MS+'ahmad-ajmi/r1/',read:5},
-{f:'badr-turki',name:'Badr Al-Turki',h:0,t:'s',src:MS+'badr-turki/r1/',note:'Exact āyah timings aren\u2019t published for Sheikh Badr Al-Turki, so the highlight and scrolling follow an estimate based on the length of each āyah.'},
+{f:'badr-turki',name:'Badr Al-Turki',h:0,t:'s',at:1,src:MS+'badr-turki/r1/',note:'Āyah timings for Sheikh Badr Al-Turki aren\u2019t published, so Harf Ilm measured them from his recordings with its Quran model; the highlight and scrolling follow those.'},
 {f:'minshawi',name:'Muhammad Siddiq Al-Minshawi · Hafs',h:0,t:'s',src:MS+'muhammad-minshawi/r1/',read:112},
-{f:'ibn-achoura',name:'Abdul Muttalib Ibn Achoura · Asbahani',h:0,t:'s',src:'https://podcasts.qurancentral.com/abdul-muttalib-ibn-achoura-asbahani/abdul-muttalib-ibn-achoura-',map:ACHM,local:ACHL,note:'Recited in the Asbahani narration (Warsh \u2192 al-Asbahani), so some words differ from the Hafs text shown. Exact āyah timings aren\u2019t published for him, so the highlight and scrolling follow an estimate. He has only recorded part of the Quran: 38 surahs stream online and 68 are in the downloaded Harfora folder on your Mac. Surahs he hasn\u2019t recorded are not offered for him.'},
-{f:'duruqi',name:'Muhammad Mahmoud Al-Duruqi · Qālūn',h:0,t:'s',src:'https://archive.org/download/mohammed-mahmoud-al-darrouqi/',map:{8:'008',12:'012'},local:{},note:'Shaykh Muhammad Mahmoud al-Duruqi leads Qiyām at Masjid Mawlay Muhammad in Tripoli, Libya, and recites in the Qālūn \u02bfan Nāfi\u02bf narration, so some words differ from the Hafs text shown. Only two complete surahs of his are published as audio files so far (Al-Anfāl and Yūsuf); his other recitations are videos, so he appears only on those two surahs. Exact āyah timings aren\u2019t published, so the highlight follows an estimate.'},
+{f:'ibn-achoura',name:'Abdul Muttalib Ibn Achoura · Asbahani',h:0,t:'s',at:1,part:{6:110},src:'https://podcasts.qurancentral.com/abdul-muttalib-ibn-achoura-asbahani/abdul-muttalib-ibn-achoura-',map:ACHM,local:ACHL,note:'Recited in the Asbahani narration (Warsh \u2192 al-Asbahani), so some words differ from the Hafs text shown. Āyah timings aren\u2019t published for him, so Harf Ilm measured them from his recordings with its Quran model; the highlight and scrolling follow those. He has only recorded part of the Quran: 39 surahs stream online and 69 are in the downloaded Harf Ilm folder on your Mac. His Al-Anʿām recording stops at āyah 110. Surahs he hasn\u2019t recorded are not offered for him.'},
+{f:'duruqi',name:'Muhammad Mahmoud Al-Duruqi · Qālūn',h:0,t:'s',at:1,src:'https://archive.org/download/mohammed-mahmoud-al-darrouqi/',map:{8:'008',12:'012'},local:{},note:'Shaykh Muhammad Mahmoud al-Duruqi leads Qiyām at Masjid Mawlay Muhammad in Tripoli, Libya, and recites in the Qālūn \u02bfan Nāfi\u02bf narration, so some words differ from the Hafs text shown. Only two complete surahs of his are published as audio files so far (Al-Anfāl and Yūsuf); his other recitations are videos, so he appears only on those two surahs. Exact āyah timings aren\u2019t published, so the highlight follows an estimate.'},
 {f:'Alafasy_128kbps',name:'Mishary Alafasy',h:0,ea:1,ms:{src:MS+'mishary-alafasy/r1/',read:123}},
 {f:'Nasser_Alqatami_128kbps',name:'Nasser Al-Qatami',h:0,ea:1,ms:{src:MS+'nasser-qatami/r1/',read:86}},
 {f:'Ghamadi_40kbps',name:'Saad Al-Ghamdi',h:0,ea:1,ms:{src:MS+'saad-ghamdi/r1/',read:30}},
@@ -1265,10 +1280,10 @@ const tg=(k,l)=>`<div class="row"><span>${l}</span><button class="switch" role="
 let h=nav+`<div class="qgrid"><aside class="qside"><div class="card" style="padding-bottom:10px"><h2>Listen & read</h2>
 <div class="row"><label for="rcsel">Reciter</label><select id="rcsel">${(()=>{const av=RECITERS.filter(r=>rcHas(r,n));const g=(h,l)=>{const L=av.filter(r=>!!r.h===h);return L.length?`<optgroup label="${l}">${L.map(r=>`<option value="${r.f}" ${r===rc?'selected':''}>${esc(r.name)}</option>`).join('')}</optgroup>`:''};return g(true,'Imams of the Two Holy Mosques')+g(false,'Other reciters')})()}</select></div>
 ${rcPref()!==rc?`<p class="small" style="color:var(--g2)">${esc(rcPref().name)} hasn\u2019t recorded S\u016brat ${esc(m.name)}, so ${esc(rc.name)} recites it. Your choice comes back on the surahs he has recorded.</p>`:''}
-<div class="row"><span>Repeat each āyah</span><div class="seg">${[1,3,5].map(n=>`<button data-act="qrep" data-v="${n}" aria-pressed="${st.rep===n}">${n}×</button>`).join('')}</div></div>
-<div class="row"><span>Speed</span><div class="seg">${[0.75,1,1.25].map(n=>`<button data-act="qspd" data-v="${n}" aria-pressed="${st.speed===n}">${n}×</button>`).join('')}</div></div>
+<div class="row"><span>Repeat each āyah</span><div class="seg">${[1,2,3,5,10].map(n=>`<button data-act="qrep" data-v="${n}" aria-pressed="${st.rep===n}">${n}×</button>`).join('')}</div></div>
+<div class="row"><span>Speed</span><div class="seg">${[0.5,0.75,1,1.25,1.5,1.75].map(n=>`<button data-act="qspd" data-v="${n}" aria-pressed="${st.speed===n}">${n}×</button>`).join('')}</div></div>
 <div class="row"><span>Play āyāt</span><span style="display:flex;gap:6px;align-items:center"><select id="rfa" aria-label="From āyah">${s.ayat.map((_,i)=>`<option value="${i+1}" ${i+1===(S.rf||1)?'selected':''}>${i+1}</option>`).join('')}</select><span class="muted">to</span><select id="rta" aria-label="To āyah">${s.ayat.map((_,i)=>`<option value="${i+1}" ${i+1===Math.min(S.rt||s.ayat.length,s.ayat.length)?'selected':''}>${i+1}</option>`).join('')}</select></span></div>
-<div class="row"><span>Repeat the range</span><div class="seg">${[1,2,3,0].map(n=>`<button data-act="qrr" data-v="${n}" aria-pressed="${(st.rrep==null?1:st.rrep)===n}">${n?n+'×':'∞'}</button>`).join('')}</div></div>
+<div class="row"><span>Repeat the range</span><div class="seg">${[1,2,3,5,10,0].map(n=>`<button data-act="qrr" data-v="${n}" aria-pressed="${(st.rrep==null?1:st.rrep)===n}">${n?n+'×':'∞'}</button>`).join('')}</div></div>
 <div class="confirm"><button class="btn gold" data-act="qrange">${I2.play.replace('<svg','<svg width="20" height="20"')} Play range</button><button class="btn ghost" data-act="qaddr">${I2.plus.replace('<svg','<svg width="20" height="20"')} Add to playlist</button></div>
 <div class="row"><label for="qgo">Go to āyah</label><span style="display:flex;gap:6px"><input id="qgo" class="search" type="number" inputmode="numeric" min="1" max="${s.ayat.length}" placeholder="1–${s.ayat.length}" style="width:110px;margin:0"><button class="btn ghost" data-act="qgo" style="min-height:44px">Go</button></span></div>
 ${tg('follow','Scroll along with the reciter')}${tg('cont','Play on into the next surah')}
@@ -1368,10 +1383,13 @@ function vRuqya(){const rc=rcNow();let h=`<div class="card"><h2>Ruqyah</h2><p cl
 const AU=new Audio();AU.preload='auto';
 const PL={playing:false,n:0,i:0,left:0,mode:'surah',err:'',file:'',tm:null,end:null,q:null,qid:'',qi:0,rleft:1,item:null,userScroll:0,trk:null,hold:false,seeking:false};
 const TIM={};window.TIMING_LOAD=(read,n,t)=>{TIM[read+':'+n]=t};
+/* āyah timings measured from the recording with the on-device Quran model (scripts/align.py), for reciters with none published */
+const ATSET={};window.TIMING_SET=(f,m)=>{ATSET[f]=1;for(const n in m)TIM[f+':'+n]=m[n]};const tmKey=(r,n)=>(r.read||r.f)+':'+n;
+function loadAligned(r){if(ATSET[r.f])return Promise.resolve();return new Promise(res=>{const sc=document.createElement('script');sc.src=`data/timings/${r.f}.js`;sc.onload=()=>{ATSET[r.f]=1;res()};sc.onerror=()=>{ATSET[r.f]=1;res()};document.head.append(sc)})}
 function plSurah(){return surahNow(PL.n)||SURAHS[0]}
 function plSrc(i,online){const s=plSurah();const sn=i<0?1:s.n,an=i<0?1:i+1;const f=rcNow().f;return online?audioUrl(f,sn,an):`audio/${f}/${p3(sn)}${p3(an)}.mp3`}
 function plMsg(t){PL.err=t||'';const m=$('#qmsg');if(m)m.textContent=PL.err;if(t&&S.tab!=='quran')toast('Recitation',t,IC.spk)}
-function loadTiming(r,n){const k=r.read+':'+n;if(!r.read)return Promise.resolve(null);if(TIM[k])return Promise.resolve(TIM[k]);
+function loadTiming(r,n){if(!r.read)return r.at?loadAligned(r).then(()=>{const t=TIM[tmKey(r,n)]||null;return t&&r.part&&r.part[n]?t.filter(x=>x[0]<=r.part[n]):t}):Promise.resolve(null);const k=r.read+':'+n;if(TIM[k])return Promise.resolve(TIM[k]);
  return new Promise(res=>{const online=()=>fetch(`https://www.mp3quran.net/api/v3/ayat_timing?surah=${n}&read=${r.read}`).then(x=>x.ok?x.json():null).then(j=>{if(Array.isArray(j)&&j.length){TIM[k]=j.map(a=>[a.ayah,a.start_time/1000,a.end_time/1000]);res(TIM[k])}else res(null)}).catch(()=>res(null));
   if(!IS_FILE)return online();const sc=document.createElement('script');sc.src=`audio/${r.f}/${p3(n)}.t.js`;sc.onload=()=>TIM[k]?res(TIM[k]):online();sc.onerror=online;document.head.append(sc)})}
 /* reciters with no published āyah timings: spread the āyāt over the recording by their length (letters), after the opening basmala */
@@ -1381,9 +1399,9 @@ function tmAyah(t){const tm=PL.tm;if(!tm)return -2;let k=-1;for(let j=0;j<tm.len
 function plGo(){const p=AU.play();if(p&&p.catch)p.catch(e=>{if(e&&e.name==='NotAllowedError'){PL.playing=false;plUI();return}if(e&&e.name==='AbortError')return;if(!PL.local)plFail()})}
 function plPlay(i,auto){const r=rcNow();PL.trk=null;PL.i=i;PL.left=S.set.rep;plMsg('');PL.playing=true;PL.local=IS_FILE;
  if(isS(r)){const n=plSurah().n;if(!rcHas(r,n)){PL.playing=false;plMsg(`${r.name} has no recording of Sūrat ${sName(n)}. Pick another reciter for it.`);plUI();if(auto)plAfterSurah();return}
-  const want=n+'|'+r.f;const ti=i;PL.hold=true;const seek=()=>{if(want!==PL.file||PL.i!==ti||AU.readyState<1)return;if(!PL.tm&&PL.tmDone&&isFinite(AU.duration)){PL.tm=estTiming(n,AU.duration);PL.tmEst=!!PL.tm}if(!PL.tm)return;if(ti>=0){const a=PL.tm.find(x=>x[0]===ti+1);if(a&&Math.abs(AU.currentTime-a[1])>0.3)try{AU.currentTime=a[1]}catch(e){}}else if(AU.currentTime>0.5)try{AU.currentTime=0}catch(e){}PL.hold=false};
+  const want=n+'|'+r.f;const ti=i;PL.hold=true;const seek=()=>{if(want!==PL.file||PL.i!==ti||AU.readyState<1)return;if(!PL.tm&&PL.tmDone&&isFinite(AU.duration)){PL.tm=estTiming(n,AU.duration);PL.tmEst=!!PL.tm}if(!PL.tm)return;if(ti>=0){const a=PL.tm.find(x=>x[0]===ti+1);if(a&&Math.abs(AU.currentTime-a[1])>0.3)try{AU.currentTime=a[1]}catch(e){}if(!a&&r.part&&r.part[n]&&ti+1>r.part[n]){plMsg(`${r.name.split(' ·')[0]}’s recording of Sūrat ${sName(n)} stops at āyah ${r.part[n]}. Pick another reciter for the rest.`);AU.pause();PL.playing=false;plUI()}}else if(AU.currentTime>0.5)try{AU.currentTime=0}catch(e){}PL.hold=false};
   loadTiming(r,n).then(tm=>{if(PL.file!==want)return;PL.tm=tm;PL.tmEst=false;PL.tmDone=true;seek();plUI()});
-  if(PL.file!==want){PL.file=want;PL.tmDone=false;PL.tm=TIM[r.read+':'+n]||null;AU.src=surahFile(r,n,!PL.local);AU.addEventListener('loadedmetadata',seek,{once:true})}else seek();
+  if(PL.file!==want){PL.file=want;PL.tmDone=false;PL.tm=TIM[tmKey(r,n)]||null;AU.src=surahFile(r,n,!PL.local);AU.addEventListener('loadedmetadata',seek,{once:true})}else seek();
   AU.playbackRate=S.set.speed;plGo();plUI(true);plMeta();plTick();return}
  PL.file='';PL.tm=null;PL.hold=false;AU.src=plSrc(i,!PL.local);AU.playbackRate=S.set.speed;plGo();plUI(true);plMeta();plPrefetch();tlBuild(plSurah().n)}
 function plPrefetch(){if(PL.local||isS(rcNow()))return;const s=plSurah();const nx=[];for(let k=PL.i+1;k<=PL.i+3&&k<s.ayat.length;k++)nx.push(audioUrl(rcNow().f,s.n,k+1));
@@ -1473,8 +1491,9 @@ function plUI(scroll){document.querySelectorAll('.ayah.playing,.dua.playing,.trk
  else{const rc=rcNow();const sn=PL.n||viewing.n;const s=surahNow(sn);const tot=s?s.ayat.length:META[sn-1].ay;
   what=!PL.n?`Play Sūrat ${esc(sName(sn))}`:(PL.file&&!PL.tm?`Sūrat ${esc(sName(sn))}`:`${esc(sName(sn))} · ${PL.i<0?'opening':(PL.tmEst?'≈ ':'')+'āyah '+(PL.i+1)+' of '+tot}`);
   const extra=[PL.q?`playlist ${PL.qi+1}/${PL.q.length}`:'',PL.item&&PL.end&&!PL.q?rangeText(PL.item):'',S.set.rep>1?`repeat ${S.set.rep}×`:''].filter(Boolean).join(' · ');sub=esc(rc.name)+(extra?' · '+esc(extra):'')}
+ el.classList.toggle('small',!!S.set.minimini);document.body.classList.toggle('minismall',!!S.set.minimini);if(S.set.minimini){el.innerHTML=`<div class="mrow"><button class="ib pp" data-act="${PL.playing?'qstop':(active?'mplay':'qplay')}" aria-label="${PL.playing?'Pause':'Play'}">${PL.playing?I2.pause:I2.play}</button><button class="mexp" data-act="mmin" aria-label="Show the full player"><b>${what.replace(/<[^>]+>/g,'')}</b></button></div>`;return}
  el.innerHTML=`<div class="mrow">${active?ib('mprev',I2.prev,PL.trk?'Previous':'Previous āyah'):''}<button class="ib pp" data-act="${PL.playing?'qstop':(active?'mplay':'qplay')}" aria-label="${PL.playing?'Pause':'Play'}">${PL.playing?I2.pause:I2.play}</button>${active?ib('mnext',I2.next,PL.trk?'Next':'Next āyah'):''}
- <button class="pinfo" data-act="mopen" aria-label="Show what is playing"><b>${what}${PL.playing?'<span class="eq"><i></i><i></i><i></i></span>':''}</b>${sub}</button>${active?ib('mclose',I2.x,'Close player'):''}</div>
+ <button class="pinfo" data-act="mopen" aria-label="Show what is playing"><b>${what}${PL.playing?'<span class="eq"><i></i><i></i><i></i></span>':''}</b>${sub}</button><button class="mspd" data-act="mspd" aria-label="Playback speed ${S.set.speed||1}×">${S.set.speed||1}×</button>${ib('mmin','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 12h12"/></svg>','Make the player small')}${active?ib('mclose',I2.x,'Close player'):''}</div>
  <div class="mprog"><span id="mcur">0:00</span><input id="mseek" type="range" min="0" max="1" step="0.1" value="0" aria-label="Position in the recitation" ${active?'':'disabled'}><span id="mdur">--:--</span></div>`;plProg()}
 
 /* ---------------- recite (Tarteel-style) ---------------- */
@@ -2211,6 +2230,8 @@ case 'qcont':S.set.cont=S.set.cont===false;save();render();break;
 case 'qsz':{const k=t.dataset.k,mx=k==='qs'?2.4:2;S.set[k]=Math.round(Math.min(mx,Math.max(0.8,(S.set[k]||1)+(+t.dataset.d)))*10)/10;save();applySizes();const v=$('#'+k+'v');if(v)v.textContent=Math.round(S.set[k]*100)+'%';const inp=$('#'+k);if(inp)inp.value=S.set[k];break}
 case 'qset':S.set[t.dataset.k]=!S.set[t.dataset.k];save();render();break;
 case 'qrep':S.set.rep=+t.dataset.v;save();render();break;
+case 'mmin':S.set.minimini=!S.set.minimini;save();plUI();break;
+case 'mspd':{const L=[0.5,0.75,1,1.25,1.5,1.75];const i=L.indexOf(S.set.speed||1);S.set.speed=L[(i+1)%L.length];AU.playbackRate=S.set.speed;save();plUI();const b=document.querySelector('[data-act=qspd][data-v="'+S.set.speed+'"]');document.querySelectorAll('[data-act=qspd]').forEach(x=>x.setAttribute('aria-pressed',x===b));break}
 case 'qspd':S.set.speed=+t.dataset.v;AU.playbackRate=S.set.speed;save();render();break;
 case 'smic':speakListen();break;
 case 'offtext':if(!OFF.busy)offRun('text',offTextUrls());break;
