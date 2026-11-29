@@ -1,5 +1,5 @@
 /* Harf Ilm service worker: makes the app, the Quran text and saved recitations work offline. */
-const SHELL='harfora-shell-v5', DATA='harfora-data', AUD='harfora-audio';
+const SHELL='harfora-shell-v6', DATA='harfora-data', AUD='harfora-audio';
 const SHELL_FILES=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png','./apple-touch-icon.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(SHELL).then(c=>c.addAll(SHELL_FILES)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('harfora-shell')&&k!==SHELL).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
@@ -26,7 +26,7 @@ self.addEventListener('fetch',e=>{
   if(u.hostname==='everyayah.com'||u.hostname==='cdn.mp3quran.net'||(u.hostname==='www.hisnmuslim.com'&&u.pathname.startsWith('/audio/'))||(u.hostname==='archive.org'&&/\/download\/(azan-alafasy|adhan\.notifications|MakkahFajrAdhan|AzanMagribDomeOfRock)/.test(u.pathname))){e.respondWith(audio(req));return}
   if(u.hostname==='www.hisnmuslim.com'&&u.pathname.startsWith('/api/')){e.respondWith(cacheFirst(req,DATA));return}
   if(u.hostname==='www.mp3quran.net'&&u.pathname.includes('ayat_timing')){e.respondWith(cacheFirst(req,DATA));return}
-  if(u.origin===location.origin&&/\/data\/quran\//.test(u.pathname)){e.respondWith(cacheFirst(req,DATA));return}
+  if(u.origin===location.origin&&/\/data\/(quran\/|mutashabihat)/.test(u.pathname)){e.respondWith(cacheFirst(req,DATA));return}
   if(/fonts\.(googleapis|gstatic)\.com$/.test(u.hostname)){e.respondWith(cacheFirst(req,DATA));return}
   if(u.hostname==='api.quran.com'){e.respondWith(networkFirst(req,DATA));return}
   if(u.origin===location.origin){e.respondWith(networkFirst(req,SHELL).catch(()=>caches.match('./index.html')));return}
