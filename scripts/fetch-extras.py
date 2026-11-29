@@ -2,7 +2,7 @@
 """Harfora offline extras: duas (Hisn al-Muslim text + audio), ruqyah recordings, Ahmad Al-Ajmy,
 Badr Al-Turki and Al-Minshawi (whole surahs + āyah timings), and Ibn Achoura's Asbahani surahs from midad.com.
 Run from the Harfora folder. Safe to re-run: finished files are skipped."""
-import json, os, re, sys, urllib.request, concurrent.futures as cf
+import json, os, re, sys, urllib.request, urllib.parse, concurrent.futures as cf
 UA = {'User-Agent': 'Mozilla/5.0 (Macintosh)'}
 def get(url, binary=True):
     req = urllib.request.Request(url, headers=UA)
@@ -84,9 +84,19 @@ def achoura_midad():
             save(m.group(0).replace('&amp;', '&'), out)
         except Exception as e: print('   midad', rid, e)
 
+ADHANS = ['azan-alafasy/azan-2019-dubai-tv.mp3', 'azan-alafasy/azan-hejaz-2013-other.mp3', 'azan-alafasy/azan-hejaz-2013-al-fajr.mp3',
+          'azan-alafasy/azan-bayaty-2014-other.mp3', 'azan-alafasy/azan-bayaty-2014-al-fajr.mp3', 'azan-alafasy/azan-saba-2014-other.mp3',
+          'azan-alafasy/azan-saba-2014-al-fajr.mp3', 'adhan.notifications/Majed_al_Hamathani_Adhan.mp3',
+          'MakkahFajrAdhan6913SheikhAliMullah/Makkah Fajr Adhan 6-9-13 Sheikh Ali Mullah.mp3',
+          'AzanMagribDomeOfRockFri11.4.14/Azan Magrib Dome of Rock Fri 11.4.14.mp3', 'adhan.notifications/Nasser_al_Qatami_Adhan.mp3',
+          'adhan.notifications/Ahmed_al_Imadi_Adhan.mp3', 'adhan.notifications/Dua_after_Adhan.mp3']
+def adhans():
+    print('  Adhan recordings...')
+    pool([('https://archive.org/download/' + urllib.parse.quote(a), 'audio/adhan/' + a.replace('/', '-').replace(' ', '_')) for a in ADHANS], 4)
+
 if __name__ == '__main__':
     os.chdir(os.path.dirname(os.path.abspath(__file__)) + '/..')
-    what = sys.argv[1:] or ['duas', 'ruqyah', 'reciters', 'achoura', 'duruqi']
+    what = sys.argv[1:] or ['duas', 'ruqyah', 'reciters', 'achoura', 'duruqi', 'adhan']
     if 'duas' in what: duas()
     if 'ruqyah' in what: ruqyah()
     if 'reciters' in what:
@@ -95,4 +105,5 @@ if __name__ == '__main__':
         whole('badr-turki', 'https://cdn.mp3quran.net/audio/badr-turki/r1/', 0)
     if 'achoura' in what: achoura_midad()
     if 'duruqi' in what: duruqi()
+    if 'adhan' in what: adhans()
     print('  Extras done.')
