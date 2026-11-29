@@ -275,7 +275,7 @@ summary{list-style:none}summary::-webkit-details-marker{display:none}
 .rw.bad{color:var(--badk);background:var(--bad);animation:shake .35s}
 .rw.miss{color:var(--badk);text-decoration:underline wavy;text-underline-offset:8px}
 .rw.cur{box-shadow:inset 0 -4px 0 var(--g2)}
-.rw.hint{color:var(--g2)}.rw.tj{color:var(--gold);background:rgba(214,158,46,.16)}.tjsum{margin:6px 0}.tjnotes{list-style:none;padding:0;margin:8px 0}.tjnotes li{padding:8px 0;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:3px}.tjnotes .qr{font-size:calc(22px * var(--qs,1))}.tjnotes .nj{color:var(--badk)}.tjnotes .nk{color:var(--gold)}.mtag{display:inline-block;padding:2px 8px;margin:2px;border-radius:99px;background:rgba(127,127,127,.12);font-size:13px}.rw.fix{box-shadow:inset 0 0 0 2px var(--badk);border-radius:12px}
+.rw.hint{color:var(--g2)}.credits{padding-left:18px;margin:6px 0}.credits li{margin:4px 0}.rw.tj{color:var(--gold);background:rgba(214,158,46,.16)}.tjsum{margin:6px 0}.tjnotes{list-style:none;padding:0;margin:8px 0}.tjnotes li{padding:8px 0;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:3px}.tjnotes .qr{font-size:calc(22px * var(--qs,1))}.tjnotes .nj{color:var(--badk)}.tjnotes .nk{color:var(--gold)}.mtag{display:inline-block;padding:2px 8px;margin:2px;border-radius:99px;background:rgba(127,127,127,.12);font-size:13px}.rw.fix{box-shadow:inset 0 0 0 2px var(--badk);border-radius:12px}
 .tafs{margin:8px 0 4px;padding:12px 14px;border-radius:16px;background:rgba(127,127,127,.07);border:1px solid var(--line)}.tftext{line-height:1.75}.tftext.ar{font-size:19px;font-family:var(--fa)}.tftext h3,.tftext h4{margin:12px 0 6px;font-size:17px}
 .hzw{display:flex;flex-wrap:wrap;gap:6px 4px;direction:rtl;justify-content:center;margin:8px 0}.tlcard{border-color:var(--g2)}.tlcard.repeat,.tlcard.join{box-shadow:0 0 0 2px var(--g2) inset}
 .dif{background:rgba(214,158,46,.35);border-radius:6px;padding:0 3px}
@@ -433,6 +433,21 @@ body.hasmini.minismall .app{padding-bottom:120px}html[data-lay=d] body.hasmini.m
   <div class="lfoot" id="lfoot"><div id="lfootin"></div></div>
 </div>
 
+<script>/* ---- inside the store app (Capacitor): use the phone's own speech recogniser for the live checker ---- */
+(function(){const C=window.Capacitor;if(!C||!C.isNativePlatform||!C.isNativePlatform())return;window.HARF_NATIVE=C.getPlatform();
+ const P=n=>(C.Plugins&&C.Plugins[n])||(C.registerPlugin?C.registerPlugin(n):null);const SRP=P('SpeechRecognition');if(!SRP)return;
+ /* same shape as the browser's SpeechRecognition, so the rest of the app needs no change */
+ class NativeSR{constructor(){this.lang='ar-SA';this.continuous=true;this.interimResults=true;this.maxAlternatives=5;this._on=false;this._last=null;this._subs=[]}
+  async start(){if(this._on)return;this._on=true;try{const pm=await SRP.checkPermissions();if(pm.speechRecognition!=='granted'){const r=await SRP.requestPermissions();if(r.speechRecognition!=='granted')throw{error:'not-allowed'}}
+    this._subs.push(await SRP.addListener('partialResults',d=>{const m=(d&&d.matches)||[];if(!m.length)return;this._last=m;const res=m.map(t=>({transcript:t}));res.isFinal=false;this.onresult&&this.onresult({resultIndex:0,results:[res]})}));
+    this._subs.push(await SRP.addListener('listeningState',d=>{if(d&&d.status==='stopped')this._end()}));
+    await SRP.start({language:this.lang||'ar-SA',maxResults:this.maxAlternatives||5,partialResults:true,popup:false})}
+   catch(e){this._on=false;this.onerror&&this.onerror({error:(e&&e.error)||'not-allowed'});this._cleanup();this.onend&&this.onend()}}
+  _end(){if(!this._on)return;this._on=false;if(this._last){const res=this._last.map(t=>({transcript:t}));res.isFinal=true;this._last=null;this.onresult&&this.onresult({resultIndex:0,results:[res]})}this._cleanup();this.onend&&this.onend()}
+  _cleanup(){this._subs.forEach(s=>{try{s.remove()}catch(e){}});this._subs=[]}
+  stop(){try{SRP.stop()}catch(e){}setTimeout(()=>this._end(),250)}abort(){this.stop()}}
+ SRP.available().then(a=>{if(a&&a.available===false)window.HARF_NO_SR=1}).catch(()=>{});window.SpeechRecognition=NativeSR;window.webkitSpeechRecognition=NativeSR})();
+</script>
 <script>
 {
 /* ---------------- data ---------------- */
@@ -1539,10 +1554,19 @@ ${errs.slice(0,12).map(x=>`<div class="row"><span class="ar qr" lang="ar" style=
 <div class="confirm" style="margin-top:10px"><button class="btn" data-act="rreset">Recite again</button>${errs.length?`<button class="btn ghost" data-act="rfrom" data-i="${Math.max(0,errs[0].i-2)}">Practise from first mistake</button>`:''}</div></div>`;
 updRecite();$('#rsum').scrollIntoView({behavior:'smooth',block:'start'})}
 
+
+/* about, credits and licences (also needed for the app stores) */
+function vAbout(){const L=(t,u)=>`<a href="${u}" target="_blank" rel="noopener">${t}</a>`;return `<details class="card" id="about"><summary style="font-weight:800;cursor:pointer">About Harf Ilm · credits &amp; licences</summary>
+<p class="small">Harf Ilm (حرف علم) is a free app for learning Arabic letters, reading and memorising the Quran, and prayer times. No account, no ads, and nothing you do leaves your device: your progress, prayer log and recordings stay on this phone or computer.</p>
+<h3 class="sect">Quran and translations</h3><ul class="small credits"><li>Quran text (Uthmani), word-by-word meanings and transliteration: ${L('Quran.com / Quran Foundation','https://quran.com')}.</li><li>Tafsīr: shown live from the ${L('Quran.com API','https://api-docs.quran.foundation')} (Ibn Kathīr abridged, Maʿāriful Qurʾān, Tazkirul Quran, al-Muyassar, as-Saʿdī, al-Qurṭubī, aṭ-Ṭabarī, al-Baghawī, al-Wasīṭ). Each tafsīr belongs to its author and publisher.</li><li>Duʿāʾ (Ḥiṣn al-Muslim) text and audio: ${L('hisnmuslim.com','https://www.hisnmuslim.com')}.</li></ul>
+<h3 class="sect">Recitations</h3><ul class="small credits"><li>Āyah-by-āyah recordings: ${L('EveryAyah.com','https://everyayah.com')}. Whole-surah recordings and āyah timings: ${L('MP3Quran.net','https://mp3quran.net')}. Abdul Muttalib Ibn Achoura: ${L('Quran Central','https://qurancentral.com')} and midad.com. Muhammad Al-Duruqi and adhan recordings: ${L('Internet Archive','https://archive.org')}.</li><li>All recitations remain the property of the reciters and their producers and are streamed from their publishers. If you are a rights holder and want a recording changed or removed, please use the contact link below.</li></ul>
+<h3 class="sect">Technology</h3><ul class="small credits"><li>Tajwīd checker: ${L('HisnLabs tajweed-v2','https://huggingface.co/HisnLabs/tajweed-v2')} (Apache-2.0), built on Tarteel’s whisper-base-ar-quran (Apache-2.0); phonetic script by ${L('quran-transcript','https://github.com/obadx/quran-transcript')} (MIT); ${L('ONNX Runtime Web','https://github.com/microsoft/onnxruntime')} (MIT).</li><li>Fonts: Amiri, Noto Naskh Arabic, Nunito and Cinzel (SIL Open Font License).</li><li>Prayer times are calculated on the device; the “UAE” method follows the published UAE timetable. Places search: Open-Meteo; place names: BigDataCloud. Qibla and Hijri dates are calculated on the device.</li></ul>
+<p class="small muted">Harf Ilm is a learning aid. For fatwas, follow your local scholars and the official religious authority; the tajwīd checker can be wrong, and a qualified teacher has the final word.</p>
+<div class="confirm"><a class="btn ghost" href="privacy.html" target="_blank" rel="noopener">Privacy policy</a><a class="btn ghost" href="https://github.com/Frero99/harf-ilm/issues" target="_blank" rel="noopener">Contact</a></div></details>`}
 function vPlan(){return `<div class="card"><h2>Seerah in English (free)</h2><p>SeekersGuidance teaches the Seerah in two courses, Makkah then Madinah, completely free: <a href="https://seekersguidance.org">seekersguidance.org</a>. For reading: <i>The Sealed Nectar</i> or Martin Lings' <i>Muhammad</i>.</p></div>`}
 
 /* ---------------- offline saving (installed web app) ---------------- */
-const CAN_SW=location.protocol==='https:'&&'serviceWorker'in navigator&&'caches'in window&&!/claude\.ai|claudeusercontent|anthropic/.test(location.hostname);
+const CAN_SW=!window.HARF_NATIVE&&location.protocol==='https:'&&'serviceWorker'in navigator&&'caches'in window&&!/claude\.ai|claudeusercontent|anthropic/.test(location.hostname);
 if(CAN_SW){try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}
 const OFF={busy:'',done:0,total:0,stop:false,counts:{}};
 async function offCounts(){if(!CAN_SW)return;try{const d=await caches.open('harfora-data');const dk=await d.keys();OFF.counts.text=dk.filter(r=>/\/data\/quran\/\d{3}\.js/.test(r.url)).length;
@@ -1575,7 +1599,7 @@ return `<section class="hero" data-tilt><div class="starwrap">${STAR3D}</div><di
 <div class="row"><button class="btn ghost" data-act="test">${IC.spk.replace('<svg','<svg width="20" height="20"')} Test voice</button></div>
 ${voices.length?'':`<p class="small muted">To hear the Arabic, add an Arabic voice. <b>Mac:</b> System Settings → Accessibility → Spoken Content → System voice → Manage Voices → Arabic (e.g. Majed). <b>iPhone:</b> Settings → Accessibility → Spoken Content → Voices → Arabic. Then reload this page. Until then, the listening exercises are switched off.</p>`}
 </div>
-${offCard()}<div class="card"><h2>Progress</h2><p class="small muted">Your progress is saved in this browser on this device only.</p><div class="confirm"><button class="btn ghost" data-act="intro">Replay the intro</button></div><div id="resetbox" style="margin-top:10px"><button class="btn ghost" data-act="reset">Reset all progress</button></div></div>`+vPlan()}
+${offCard()}<div class="card"><h2>Progress</h2><p class="small muted">Your progress is saved in this browser on this device only.</p><div class="confirm"><button class="btn ghost" data-act="intro">Replay the intro</button></div><div id="resetbox" style="margin-top:10px"><button class="btn ghost" data-act="reset">Reset all progress</button></div></div>`+vPlan()+vAbout()}
 
 /* screen layout: phone, iPad or computer (auto picks by window width) */
 function layNow(){const L=S.set.layout||'auto';if(L!=='auto')return L;const w=innerWidth;return w<760?'m':w<1100?'t':'d'}
@@ -1675,7 +1699,7 @@ async function startCompass(){try{if(typeof DeviceOrientationEvent!=='undefined'
 /* location */
 function useMyLocation(){if(!navigator.geolocation)return toast('Location','Location isn’t available in this browser.',IC.spk);navigator.geolocation.getCurrentPosition(async pos=>{const p=prS();const lat=+pos.coords.latitude.toFixed(4),lng=+pos.coords.longitude.toFixed(4);let name='My location';
   try{const r=await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lng}&localityLanguage=en`);const j=await r.json();name=j.city||j.locality||j.principalSubdivision||name}catch(e){}
-  p.loc={name,lat,lng,tz:Intl.DateTimeFormat().resolvedOptions().timeZone||'Asia/Dubai'};if(lat>22&&lat<26.5&&lng>51&&lng<56.6)p.method='uae';save();render()},()=>toast('Location','Location permission was not given. Pick your city instead.',IC.spk),{enableHighAccuracy:false,timeout:15000,maximumAge:3600000})}
+  p.loc={name,lat,lng,tz:Intl.DateTimeFormat().resolvedOptions().timeZone||'Asia/Dubai'};if(lat>22&&lat<26.5&&lng>51&&lng<56.6)p.method='uae';save();nativeLater();render()},()=>toast('Location','Location permission was not given. Pick your city instead.',IC.spk),{enableHighAccuracy:false,timeout:15000,maximumAge:3600000})}
 async function citySearch(q){const box=$('#prres');if(!box)return;if(!q||q.length<2){box.innerHTML='';return}try{const r=await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=6&language=en&format=json`);const j=await r.json();PRRES=(j.results||[]).map(x=>({name:x.name+(x.admin1&&x.admin1!==x.name?', '+x.admin1:'')+(x.country?', '+x.country:''),lat:+x.latitude.toFixed(4),lng:+x.longitude.toFixed(4),tz:x.timezone}));
  box.innerHTML=PRRES.map((c,i)=>`<button class="srow" data-act="prpick" data-i="${i}" style="width:100%;margin:4px 0"><span class="sname"><b>${esc(c.name)}</b><small>${c.tz||''}</small></span></button>`).join('')||'<p class="muted small">No place found.</p>'}catch(e){box.innerHTML='<p class="muted small">Searching needs the internet. Pick a city above.</p>'}}
 let PRRES=[];
@@ -1714,9 +1738,10 @@ function vPrayer(){const p=prS();const v=S.pv||'times';const tabs=[['times','Tim
   h+=`<div class="card"><h2>Adhan &amp; alerts</h2><div class="row"><label for="prsound">Adhan</label><select id="prsound">${Object.entries(ADHANS).map(([k,a])=>`<option value="${k}" ${p.sound===k?'selected':''}>${esc(a.name)}</option>`).join('')}</select></div>
   <div class="confirm"><button class="btn ghost" data-act="adtest">${I2.play.replace('<svg','<svg width="18" height="18"')} Preview</button><button class="btn ghost" data-act="adtestf">${I2.play.replace('<svg','<svg width="18" height="18"')} Fajr adhan</button><button class="btn ghost" data-act="adstop">Stop</button><button class="btn ghost" data-act="addua">Duʿāʾ after the adhan</button></div>
   <div class="row"><span>Reminder before each prayer</span><div class="seg">${[0,5,10,15,30].map(n=>`<button data-act="prpre" data-v="${n}" aria-pressed="${p.pre===n}">${n?n+' min':'Off'}</button>`).join('')}</div></div>
-  <div class="row"><span>Notifications<br><span class="muted small">${'Notification' in window?(Notification.permission==='granted'?'On':'Off'):'Not supported here'}</span></span><button class="btn ghost" data-act="prnotif" ${'Notification' in window&&Notification.permission!=='granted'?'':'disabled'}>Allow</button></div>
+  ${NATIVE?`<div class="row"><span>Adhan notifications<br><span class="muted small">${NS.perm==='granted'?(NS.count?`On · set until ${NS.until?new Date(NS.until).toLocaleDateString('en-GB',{day:'numeric',month:'short'}):''}; renewed each time you open the app`:'On'):'Off: allow notifications so the adhan rings when the app is closed'}</span></span>${NS.perm==='granted'?'':`<button class="btn gold" data-act="prnative">Turn on</button>`}</div><p class="muted small">The notification plays the first 30 seconds of the adhan; tap it to hear the full adhan. Open Harf Ilm at least once every ${Math.max(1,Math.min(14,Math.floor(60/Math.max(1,['fajr','dhuhr','asr','maghrib','isha'].filter(k=>p.alerts[k]).length*(p.pre?2:1)))))} days so the next prayers are set.</p>${NS.err?`<p class="small" style="color:var(--badk)">${esc(NS.err)}</p>`:''}</div>`
+  :`<div class="row"><span>Notifications<br><span class="muted small">${'Notification' in window?(Notification.permission==='granted'?'On':'Off'):'Not supported here'}</span></span><button class="btn ghost" data-act="prnotif" ${'Notification' in window&&Notification.permission!=='granted'?'':'disabled'}>Allow</button></div>
   <p class="small" style="color:var(--g2)">The adhan plays when Harf Ilm is open (also in a background tab). Phones stop web apps when they are closed, so to be alerted at every prayer anyway, add the times to your calendar: it rings even when the app is closed.</p>
-  <div class="confirm"><button class="btn gold" data-act="pics">Add the next 30 days to my calendar</button></div></div>`;
+  <div class="confirm"><button class="btn gold" data-act="pics">Add the next 30 days to my calendar</button></div></div>`}`;
   h+=`<div class="card"><h2>Understand the adhan</h2><p class="muted small">What each phrase means, and what to say back.</p>${ADHAN_WORDS.map(w=>`<div class="aw"><div class="qr" lang="ar" dir="rtl">${w[0]}</div><p class="atr">${w[1]}</p><p class="atl">${w[2]}</p><p class="small" style="color:var(--g2);margin:2px 0 0">Reply: ${w[3]}</p></div>`).join('')}<p class="small muted">After it ends, send blessings on the Prophet ﷺ and say the duʿāʾ: <i>Allāhumma rabba hādhihi-d-daʿwati-t-tāmmah…</i> (al-Bukhārī).</p></div>`;
   const ev=upcomingEvents();if(ev.length)h+=`<div class="card"><h2>Coming Islamic dates</h2>${ev.map(e=>`<div class="row"><span><b>${esc(e.t)}</b><br><span class="muted small">${e.d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric'})} · ${esc(hijri(e.d))}</span></span><span class="muted">${e.days?'in '+e.days+' day'+(e.days>1?'s':''):'today'}</span></div>`).join('')}<p class="muted small">Calculated with the Umm al-Qura calendar. The UAE confirms the start of Ramadan and the Eids by moon sighting, so a date can move by a day.</p></div>`;
   h+=`<details class="card"><summary style="font-weight:800;cursor:pointer">This month’s timetable</summary><div style="overflow-x:auto"><table class="prtab"><thead><tr><th>Date</th>${PNAMES.map(x=>`<th>${x[1]}</th>`).join('')}</tr></thead><tbody>${Array.from({length:30},(_,i)=>{const tt=todayTimes(i);const d=new Date(Date.now()+i*864e5);return `<tr class="${i===0?'cur':''}"><td>${d.toLocaleDateString('en-GB',{day:'numeric',month:'short'})}<br><span class="muted small">${esc(hijri(d,{year:undefined}))}</span></td>${PNAMES.map(x=>`<td>${fmtT(tt[x[0]])}</td>`).join('')}</tr>`}).join('')}</tbody></table></div></details>`;
@@ -1995,6 +2020,32 @@ const RV=[['check','Check'],['talqin','Repeat after imam'],['tajwid','Tajwīd'],
 const rvTabs=()=>`<div class="card" style="padding:10px"><div class="seg qtabs" role="tablist">${RV.map(([k,l])=>`<button role="tab" data-act="rview" data-v="${k}" aria-pressed="${(S.rv||'check')===k}">${l}${k==='weak'&&hzDue().length?` · ${hzDue().length}`:''}</button>`).join('')}</div>${['talqin','weak','mutash'].includes(S.rv)?engineRow():''}</div>`;
 
 function vRecite(){const v=S.rv||'check';return rvTabs()+({check:vReciteCheck,talqin:vTalqin,tajwid:vTajwid,weak:vWeak,mutash:vMutash}[v]||vReciteCheck)()}
+/* ---------------- store app (Capacitor): adhan notifications that ring even when the app is closed ---------------- */
+const NATIVE=window.HARF_NATIVE||'';
+const NPL=n=>{const C=window.Capacitor;return C&&((C.Plugins&&C.Plugins[n])||(C.registerPlugin&&C.registerPlugin(n)))};
+/* short adhan clips bundled with the app (iOS plays at most 30 s for a notification); tapping the notification opens the full adhan */
+const NSOUND={'alafasy-dubai':'adhan_alafasy','alafasy-hijaz':'adhan_alafasy','alafasy-bayati':'adhan_alafasy','alafasy-saba':'adhan_alafasy',makkah:'adhan_makkah',aqsa:'adhan_alafasy',qatami:'adhan_alafasy',imadi:'adhan_alafasy',chime:'chime',beep:'chime',none:''};
+const NS={perm:'',exact:true,count:0,err:''};
+async function nativeInit(){if(!NATIVE)return;const LN=NPL('LocalNotifications');if(!LN)return;
+ try{if(NATIVE==='android'){for(const s of ['adhan_alafasy','adhan_alafasy_fajr','adhan_makkah','adhan_makkah_fajr','chime'])await LN.createChannel({id:s,name:s==='chime'?'Prayer reminder (chime)':'Adhan · '+s.replace('adhan_','').replace('_',' '),importance:5,sound:s+'.wav',visibility:1,vibration:true});await LN.createChannel({id:'silent',name:'Prayer (silent)',importance:4,visibility:1})}
+  LN.addListener('localNotificationActionPerformed',a=>{const x=(a&&a.notification&&a.notification.extra)||{};if(x.prayer){S.tab='prayer';S.pv='times';render();if(x.sound&&!x.pre)setTimeout(()=>playAdhan(x.sound,x.prayer),400)}});
+  const p=await LN.checkPermissions();NS.perm=p.display;nativeSchedule();
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)nativeSchedule()})}catch(e){NS.err=String(e&&e.message||e)}}
+async function nativeAsk(){const LN=NPL('LocalNotifications');if(!LN)return;try{const r=await LN.requestPermissions();NS.perm=r.display;
+ if(NATIVE==='android'&&LN.checkExactNotificationSetting){const x=await LN.checkExactNotificationSetting();if(x.exact_alarm!=='granted'&&LN.changeExactNotificationSetting)await LN.changeExactNotificationSetting()}await nativeSchedule()}catch(e){NS.err=String(e&&e.message||e)}if(S.tab==='prayer')render()}
+let NSCHED=0;
+async function nativeSchedule(){if(!NATIVE)return;const LN=NPL('LocalNotifications');if(!LN)return;const p=prS();
+ try{const perm=await LN.checkPermissions();NS.perm=perm.display;if(perm.display!=='granted')return;
+  const pend=await LN.getPending();if(pend.notifications&&pend.notifications.length)await LN.cancel({notifications:pend.notifications.map(n=>({id:n.id}))});
+  const P5=['fajr','dhuhr','asr','maghrib','isha'].filter(k=>p.alerts[k]);const per=P5.length*(p.pre?2:1)||1;const days=Math.max(1,Math.min(14,Math.floor(60/per)));
+  const base=NSOUND[p.sound]!=null?NSOUND[p.sound]:'adhan_alafasy';const list=[];const now=Date.now();
+  for(let d=0;d<days;d++){const t=todayTimes(d);P5.forEach((k,i)=>{const en=PNAMES.find(x=>x[0]===k)[1],ar=PNAMES.find(x=>x[0]===k)[2];const snd=base&&base!=='chime'&&k==='fajr'?base+'_fajr':base;
+   if(t[k]>now+5000)list.push({id:100000+d*20+i,title:`${en} · ${ar}`,body:`Time for ${en} in ${p.loc.name} (${fmtT(t[k])}).`,schedule:{at:new Date(t[k]),allowWhileIdle:true},sound:snd?snd+'.wav':undefined,channelId:snd||'silent',extra:{prayer:k,sound:p.sound}});
+   if(p.pre&&t[k]-p.pre*60000>now+5000)list.push({id:100000+d*20+10+i,title:`${en} in ${p.pre} minutes`,body:`${en} is at ${fmtT(t[k])} in ${p.loc.name}.`,schedule:{at:new Date(t[k]-p.pre*60000),allowWhileIdle:true},sound:'chime.wav',channelId:'chime',extra:{prayer:k,pre:1}})})}
+  if(list.length)await LN.schedule({notifications:list.slice(0,62)});NS.count=Math.min(list.length,62);NS.until=list.length?list[Math.min(list.length,62)-1].schedule.at:null;NS.err=''}
+ catch(e){NS.err=String(e&&e.message||e)}}
+const nativeLater=()=>{clearTimeout(NSCHED);NSCHED=setTimeout(nativeSchedule,800)};
+
 function render(){topbar();if(S.tab!=='recite'){recStop();hzStop();taStop()}if(S.tab==='recite'&&PL.playing)plStop();applySizes();if(S.tab==='plan')S.tab='me';const V={learn:vLearn,review:vReview,quran:vQuran,recite:vRecite,prayer:vPrayer,me:vMe}[S.tab]||vLearn;$('#main').innerHTML=V();if(S.tab==='recite')updRecite();plUI();if(S.tab==='quran'&&S.jump){const j=S.jump;S.jump=null;setTimeout(()=>{const e=document.getElementById('ay-'+(j.a-1));if(e){e.classList.add('flash');plFollow(e,true)}},60)}
 document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-current',b.dataset.tab===S.tab?'page':'false'));decorate()}
 
@@ -2128,12 +2179,12 @@ case 'qview':S.qview=t.dataset.v;S.duaOpen=0;S.plOpen='';S.plDelAsk='';save();re
 case 'pview':S.pv=t.dataset.v;S.prLocOpen=false;render();if(S.pv==='zakat')zakatCalc();break;
 case 'prloc':S.prLocOpen=!S.prLocOpen;render();break;
 case 'prgeo':useMyLocation();break;
-case 'prcity':{const p=prS();p.loc=Object.assign({},CITIES[+t.dataset.i]);if(p.loc.tz==='Asia/Dubai')p.method='uae';else if(p.method==='uae')p.method='makkah';S.prLocOpen=false;save();render();break}
-case 'prpick':{const c=PRRES[+t.dataset.i];if(!c)break;const p=prS();p.loc=c;const uae=c.lat>22&&c.lat<26.5&&c.lng>51&&c.lng<56.6;if(uae)p.method='uae';else if(p.method==='uae')p.method='mwl';S.prLocOpen=false;save();render();break}
-case 'pralert':{const p=prS();const k=t.dataset.k;p.alerts[k]=!p.alerts[k];save();render();break}
+case 'prcity':{nativeLater();const p=prS();p.loc=Object.assign({},CITIES[+t.dataset.i]);if(p.loc.tz==='Asia/Dubai')p.method='uae';else if(p.method==='uae')p.method='makkah';S.prLocOpen=false;save();render();break}
+case 'prpick':{nativeLater();const c=PRRES[+t.dataset.i];if(!c)break;const p=prS();p.loc=c;const uae=c.lat>22&&c.lat<26.5&&c.lng>51&&c.lng<56.6;if(uae)p.method='uae';else if(p.method==='uae')p.method='mwl';S.prLocOpen=false;save();render();break}
+case 'pralert':{nativeLater();const p=prS();const k=t.dataset.k;p.alerts[k]=!p.alerts[k];save();render();break}
 case 'prlog':{const p=prS();const d=new Date().toDateString();p.log[d]=p.log[d]||{};const o=['','ok','late','miss'];const c=p.log[d][t.dataset.k]||'';p.log[d][t.dataset.k]=o[(o.indexOf(c)+1)%4];if(!p.log[d][t.dataset.k])delete p.log[d][t.dataset.k];save();render();break}
-case 'prpre':prS().pre=+t.dataset.v;save();render();break;
-case 'prasr':prS().asr=+t.dataset.v;save();render();break;
+case 'prpre':nativeLater();prS().pre=+t.dataset.v;save();render();break;
+case 'prasr':nativeLater();prS().asr=+t.dataset.v;save();render();break;
 case 'prnotif':if('Notification' in window)Notification.requestPermission().then(()=>render());break;
 case 'adtest':playAdhan(prS().sound,'dhuhr');setTimeout(render,300);break;
 case 'adtestf':playAdhan(prS().sound,'fajr');setTimeout(render,300);break;
@@ -2190,6 +2241,7 @@ case 'tjrec':{const n=S.surah,a=S.tja||1;S.set.engine='model';save();hzListenAya
 case 'tjlisten':hzStop();ayPlay(S.surah,S.tja||1);break;
 case 'tjprev':hzStop();HZ.res=[];HZ.notes=null;S.tja=Math.max(1,(S.tja||1)-1);save();{const y=scrollY;render();scrollTo(0,y)}break;
 case 'tjnext':hzStop();HZ.res=[];HZ.notes=null;S.tja=Math.min(META[S.surah-1].ay,(S.tja||1)+1);save();{const y=scrollY;render();scrollTo(0,y)}break;
+case 'prnative':nativeAsk();break;
 case 'resume':{const l=S.lastq;if(!l)break;S.surah=l.n;S.qlist=false;S.jump={n:l.n,a:l.a};save();render();plStart({n:l.n,a:l.a,rc:l.rc});break}
 case 'jopen':{const r=juzRange(+t.dataset.j);S.surah=r.n;S.qlist=false;S.jump={n:r.n,a:r.a};save();render();scrollTo(0,0);break}
 case 'jplay':{const r=juzRange(+t.dataset.j);S.surah=r.n;S.qlist=false;S.jump={n:r.n,a:r.a};save();render();plStart(r);break}
@@ -2262,7 +2314,7 @@ case 'reset':$('#resetbox').innerHTML='<p><b>Delete all XP, streak and progress?
 case 'reset2':{const set=S.set;S=JSON.parse(JSON.stringify(DEF));S.set=set;S.tab='learn';save();render();break}
 }});
 document.addEventListener('input',ev=>{if(ev.target.id==='prsearch'){clearTimeout(window.__prq);const v=ev.target.value;window.__prq=setTimeout(()=>citySearch(v.trim()),350);return}if(ev.target.classList&&ev.target.classList.contains('zk')){const p=prS();p.zk=p.zk||{};p.zk[ev.target.dataset.k]=ev.target.value;save();zakatCalc();return}if(ev.target.id==='mseek'){PL.seeking=true;const v=+ev.target.value;const tt=plTime();const c=$('#mcur');if(c)c.textContent=tt.by==='i'?'āyah '+(v+1):fmt(v);ev.target.style.setProperty('--p',(tt.dur?v/tt.dur*100:0)+'%');return}if(ev.target.id==='dsearch'){S.dq=ev.target.value;const l=$('#dlist');const list=duaIdx();if(l&&list)l.innerHTML=duaRows(list,S.dq.trim().toLowerCase(),DUA_TOP.map(id=>list.find(x=>x.id===id)).filter(Boolean),x=>`<div class="prow"><button class="pmain" data-act="duaopen" data-id="${x.id}"><b>${esc(x.t)}</b></button>${ib('duachap',I2.play,'Play '+esc(x.t),`data-id="${x.id}"`)}</div>`);return}if(ev.target.id==='qs'||ev.target.id==='ts'){const k=ev.target.id;S.set[k]=+ev.target.value;save();applySizes();const v=$('#'+k+'v');if(v)v.textContent=Math.round(S.set[k]*100)+'%';return}if(ev.target.id==='numin'){S.numv=ev.target.value;const o=$('#numout');if(o)o.innerHTML=numOut(numLab(ev.target.value));return}if(ev.target.id==='qsearch'){S.qq=ev.target.value;const l=$('#slist');if(l)l.innerHTML=surahRows(S.qq);return}if(ev.target.id==='rate'){S.set.rate=+ev.target.value;$('#ratev').textContent=S.set.rate.toFixed(2)+'×';save()}});
-document.addEventListener('change',ev=>{if(ev.target.id==='tjsel'){hzStop();HZ.res=[];HZ.notes=null;S.surah=+ev.target.value;S.tja=1;save();render();return}if(ev.target.id==='tjay'){hzStop();HZ.res=[];HZ.notes=null;S.tja=+ev.target.value;save();render();return}if(ev.target.classList&&ev.target.classList.contains('tfsel')){S.set.tafsir=+ev.target.value;save();tafOpen(+ev.target.dataset.a);return}if(['tlsel','wksel','mssel'].includes(ev.target.id)){hzStop();taStop();S.surah=+ev.target.value;T.n=0;MQ.k=null;MQ.opts=null;save();render();return}if(ev.target.id==='tlfrom'){hzStop();taStop();T.i=+ev.target.value;T.from=T.i;T.phase='idle';render();return}if(ev.target.id==='tlrc'){S.set.tlrc=ev.target.value;save();return}if(ev.target.id==='prsound'){prS().sound=ev.target.value;save();return}if(ev.target.id==='prmeth'){prS().method=ev.target.value;save();render();return}if(ev.target.id==='mseek'){PL.seeking=false;plSeek(+ev.target.value);return}if(ev.target.id==='rfa'){S.rf=+ev.target.value;return}if(ev.target.id==='rta'){S.rt=+ev.target.value;return}if(ev.target.id==='rsel'){recStop();S.surah=+ev.target.value;save();RS=null;render();return}if(ev.target.id==='rcsel'){S.set.reciter=ev.target.value;save();const was=PL.playing;plStop();const y=scrollY;render();scrollTo(0,y);if(was){PL.mode='surah';plPlay(Math.max(PL.i,0))}return}if(ev.target.id==='voice'){S.set.voice=ev.target.value;save();speak('مَرْحَبًا')}});
+document.addEventListener('change',ev=>{if(ev.target.id==='tjsel'){hzStop();HZ.res=[];HZ.notes=null;S.surah=+ev.target.value;S.tja=1;save();render();return}if(ev.target.id==='tjay'){hzStop();HZ.res=[];HZ.notes=null;S.tja=+ev.target.value;save();render();return}if(ev.target.classList&&ev.target.classList.contains('tfsel')){S.set.tafsir=+ev.target.value;save();tafOpen(+ev.target.dataset.a);return}if(['tlsel','wksel','mssel'].includes(ev.target.id)){hzStop();taStop();S.surah=+ev.target.value;T.n=0;MQ.k=null;MQ.opts=null;save();render();return}if(ev.target.id==='tlfrom'){hzStop();taStop();T.i=+ev.target.value;T.from=T.i;T.phase='idle';render();return}if(ev.target.id==='tlrc'){S.set.tlrc=ev.target.value;save();return}if(ev.target.id==='prsound'){prS().sound=ev.target.value;save();nativeLater();return}if(ev.target.id==='prmeth'){prS().method=ev.target.value;save();nativeLater();render();return}if(ev.target.id==='mseek'){PL.seeking=false;plSeek(+ev.target.value);return}if(ev.target.id==='rfa'){S.rf=+ev.target.value;return}if(ev.target.id==='rta'){S.rt=+ev.target.value;return}if(ev.target.id==='rsel'){recStop();S.surah=+ev.target.value;save();RS=null;render();return}if(ev.target.id==='rcsel'){S.set.reciter=ev.target.value;save();const was=PL.playing;plStop();const y=scrollY;render();scrollTo(0,y);if(was){PL.mode='surah';plPlay(Math.max(PL.i,0))}return}if(ev.target.id==='voice'){S.set.voice=ev.target.value;save();speak('مَرْحَبًا')}});
 document.addEventListener('keydown',ev=>{if(!LS||$('#lesson').hidden)return;const e=LS.q[LS.i];
 if(ev.key==='Escape'){closeSheet();return}
 if(ev.key==='Enter'){ev.preventDefault();if(LS.finished)closeSheet();else if(LS.done||(e&&e.type==='teach'))next();else check();return}
@@ -2271,7 +2323,7 @@ if(ev.key===' '&&ev.target.tagName!=='BUTTON'){ev.preventDefault();speak(LS.sayT
 
 if(synth){loadVoices();try{synth.addEventListener('voiceschanged',()=>{loadVoices();if(S.tab==='me'&&!LS)render()})}catch(e){synth.onvoiceschanged=()=>{loadVoices();if(S.tab==='me'&&!LS)render()}}}
 window.QALAM={UNITS,LESSONS,SURAHS,ALL,buildEx,distract,norm,align,same,stripOpeners,get RS(){return RS},recompute:()=>recompute()};
-render();if(!S.onb)showIntro();checkAch();
+render();if(!S.onb)showIntro();checkAch();try{nativeInit()}catch(e){}
 }
 </script>
 </body>

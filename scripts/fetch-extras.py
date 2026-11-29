@@ -95,6 +95,7 @@ def adhans():
     pool([('https://archive.org/download/' + urllib.parse.quote(a), 'audio/adhan/' + a.replace('/', '-').replace(' ', '_')) for a in ADHANS], 4)
 
 def tafsir():
+    # not run by default: Quran Foundation's terms don't allow offline copies built from the API
     print('  Tafsir: Ibn Kathir (English, abridged) and al-Muyassar (Arabic)...')
     for tid in (169, 16):
         for n in range(1, 115):
@@ -112,7 +113,7 @@ def tafsir():
 
 if __name__ == '__main__':
     os.chdir(os.path.dirname(os.path.abspath(__file__)) + '/..')
-    what = sys.argv[1:] or ['duas', 'ruqyah', 'reciters', 'achoura', 'duruqi', 'adhan', 'tafsir']
+    what = sys.argv[1:] or ['duas', 'ruqyah', 'reciters', 'achoura', 'duruqi', 'adhan']
     if 'duas' in what: duas()
     if 'ruqyah' in what: ruqyah()
     if 'reciters' in what:
